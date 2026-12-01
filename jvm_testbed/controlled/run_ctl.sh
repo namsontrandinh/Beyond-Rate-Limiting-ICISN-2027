@@ -8,7 +8,7 @@
 # Output: <out_dir>/events.csv (shared schema), gc.log, gc.csv (jstat), stdout.log, params.txt
 set -euo pipefail
 heap=$1; out=$2; shift 2
-image=${IMAGE:-exp}; cpus=${CPUS:-2}; cpuset=${CPUSET:-0,1}
+image=${IMAGE:-exp}; cpus=${CPUS:-2}; cpuset=${CPUSET:-1,5}
 here="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$out"; out="$(cd "$out" && pwd)"
 if [[ -f "$out/events.csv" ]]; then echo "skip $out"; exit 0; fi

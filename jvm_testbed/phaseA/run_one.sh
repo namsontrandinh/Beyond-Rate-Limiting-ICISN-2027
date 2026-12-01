@@ -18,7 +18,7 @@ set -euo pipefail
 rps=$1; trig=$2; dur=$3; heap=$4; out=$5
 image=${IMAGE:-exp}
 cpus=${CPUS:-2}
-cpuset=${CPUSET:-0,1}
+cpuset=${CPUSET:-1,5}
 here="$(cd "$(dirname "$0")" && pwd)"
 src="$here/../original/GCMetastability.java"
 

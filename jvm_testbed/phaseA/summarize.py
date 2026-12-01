@@ -202,11 +202,14 @@ def summarize_run(run: Path, a) -> dict:
         row["end_gc_frac"] = round(tail["gc_frac"].mean(), 3)
         pre = s[(s["sec"] >= (trig[0] - 20 if trig else 35)) & (s["sec"] < (trig[0] if trig else 60))]
         row["pre_gc_frac"] = round(pre["gc_frac"].mean(), 3)
-    flags = (run / "jvm_flags.txt")
-    if flags.exists():
-        txt = flags.read_text()
-        row["gc_algo"] = ("Parallel" if "UseParallelGC" in txt else "Serial" if "UseSerialGC" in txt
-                          else "G1" if "UseG1GC" in txt else "?")
+    # GC algorithm: read it from gc.log (young-generation name), which is what actually ran.
+    # JDK 8 prints no Use*GC flag when it falls back to Serial, so jvm_flags.txt alone is not enough.
+    row["gc_algo"] = "?"
+    gclog = run / "gc.log"
+    if gclog.exists():
+        head = gclog.read_text(errors="ignore")[:200_000]
+        row["gc_algo"] = ("Serial" if "DefNew" in head else "Parallel" if "PSYoungGen" in head
+                          else "G1" if "G1" in head else "?")
     s.to_csv(run / "series.csv", index=False)
     write_events(j, run)
     title = (f"{run.name}  rps={rps} trig={trig_ms}ms heap={p['heap']}  "

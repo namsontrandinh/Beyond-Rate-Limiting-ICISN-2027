@@ -13,7 +13,7 @@ case "${1:-}" in
     # 150 s total; ~120 s of Poisson load after warm-up. Wide range on purpose:
     # the PC CPU is unknown, Huang's m5.large reference point was ~220 RPS.
     for rps in ${2:-100 150 200 250 300 350 400 450 500}; do
-      for heap in 256m 384m; do
+      for heap in ${HEAPS:-256m 384m}; do
         "$here/run_one.sh" "$rps" 0 150 "$heap" "$runs/load_r${rps}_h${heap}"
       done
     done ;;
