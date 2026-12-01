@@ -36,6 +36,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from summarize import WARMUP_REQS, load_gc, load_jobs, read_params  # noqa: E402
 
 
+def _q(r: np.ndarray, q: float) -> float:
+    """Quantile that tolerates +inf (unfinished requests): no interpolation between values,
+    so the result is inf when the quantile falls among unfinished requests (instead of NaN)."""
+    v = float(np.quantile(r, q, method="higher"))
+    return v if np.isinf(v) else round(v, 3)
+
+
 def analyse_run(run: Path, skip: float) -> dict:
     p = read_params(run)
     j = load_jobs(run).iloc[WARMUP_REQS:]
@@ -58,7 +65,7 @@ def analyse_run(run: Path, skip: float) -> dict:
     row = dict(run=run.name, heap=p["heap"], rps=p["rps"], window_s=round(L, 1),
                offered_ps=round(offered, 1), thru_ps=round(thru, 1),
                backlog_slope=round(slope, 2), backlog_end=int(backlog[-1]) if len(backlog) else -1,
-               p50_s=round(float(np.quantile(r, .5)), 3), p99_s=round(float(np.quantile(r, .99)), 3),
+               p50_s=_q(r, .5), p99_s=_q(r, .99),
                unfinished=int(win["t_complete"].isna().sum()))
     gc = load_gc(run)
     if gc is not None:

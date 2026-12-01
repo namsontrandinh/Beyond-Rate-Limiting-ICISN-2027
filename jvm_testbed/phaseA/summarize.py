@@ -12,11 +12,11 @@ For every run directory (containing job.csv, gc.csv, params.txt) this script:
 Labels computed:
   huang_success   Huang's criterion, recomputed offline (the original code exits early
                   on success and then never writes job.csv, so we run with detection off).
-  meta_*          our meta(t) definition (kappa, eta, delta=1 s, T_m) with a post-hoc d,
+  meta_*          our meta(t) definition (kappa, eta, delta=5 s, T_m=10 s) with a post-hoc d,
                   because the original testbed has no client timeout.
   end_*           simple "state at the end of the load" numbers, for eyeballing.
 
-Usage: python3 summarize.py RUNS_DIR [--d 1.0] [--mu0 RPS] [--kappa 0.5] [--eta 0.9] [--tm 10]
+Usage: python3 summarize.py RUNS_DIR [--d 1.0] [--mu0 RPS] [--kappa 0.5] [--eta 0.9] [--tm 10] [--delta 5]
 """
 import argparse
 import gzip
@@ -92,14 +92,28 @@ def per_second(j: pd.DataFrame, d: float, t_end: int) -> pd.DataFrame:
     return s
 
 
-def meta_series(s: pd.DataFrame, mu0: float, kappa: float, eta: float, tm: int) -> np.ndarray:
-    lam, gp = s["arrivals"].to_numpy(float), s["goodput"].to_numpy(float)
-    ok = (lam <= eta * mu0) & (gp < kappa * lam)       # per delta = 1 s sub-interval
-    meta = np.zeros(len(s), dtype=int)                  # meta at time t uses [t - tm, t)
-    for t in range(tm, len(s) + 1):
-        if ok[t - tm:t].all():
-            if t < len(s):
-                meta[t] = 1
+def meta_series(s: pd.DataFrame, mu0: float, kappa: float, eta: float, tm: int,
+                delta: int = 5) -> np.ndarray:
+    """meta(t) of the paper, evaluated on a delta-second grid and held for each second.
+
+    Rates are averaged over aligned delta-second sub-intervals; meta = 1 at grid point t
+    iff every sub-interval in [t - tm, t) has  lam <= eta*mu0  and  gp < kappa*lam.
+    Same logic as metrics/core.py:meta_series (delta = 5 s, T_m = 10 s decided 01/12).
+    """
+    if tm % delta:
+        raise ValueError("tm must be a multiple of delta")
+    n = len(s) // delta
+    lam = s["arrivals"].to_numpy(float)[:n * delta].reshape(n, delta).mean(1)
+    gp = s["goodput"].to_numpy(float)[:n * delta].reshape(n, delta).mean(1)
+    bad = (lam <= eta * mu0) & (gp < kappa * lam)
+    w = tm // delta
+    grid_meta = np.zeros(n, dtype=int)
+    c = np.concatenate([[0], np.cumsum(bad)])
+    if n > w:
+        j = np.arange(w, n)
+        grid_meta[w:] = (c[j] - c[j - w] == w)
+    meta = np.zeros(len(s), dtype=int)
+    meta[:n * delta] = np.repeat(grid_meta, delta)      # hold until the next grid point
     return meta
 
 
@@ -180,8 +194,13 @@ def summarize_run(run: Path, a) -> dict:
         base, ok, t_hit = huang_criterion(j, rps, trig_ms)
         row.update(trigger_start_s=round(t0, 1), base_latency_ms=round(base * 1e3, 2),
                    huang_success=ok, huang_success_time_after_trigger_s=round(t_hit - trig[1], 1))
-    mu0 = a.mu0 if a.mu0 else rps / a.eta * 1.0001       # without mu0, condition (i) is always true
-    s["meta"] = meta_series(s, mu0, a.kappa, a.eta, a.tm)
+    # Without --mu0, condition (i) of meta(t) cannot be evaluated. Earlier versions used
+    # mu0 = rps/eta, but Poisson noise pushes single seconds above rps, so (i) failed at random
+    # and meta came out ~0 even during a long zero-goodput stretch (bug found on the 01/12 smoke run).
+    # Now: no mu0 -> mu0 = inf -> (i) always true -> meta reflects condition (ii) only; flagged in meta_mu0.
+    mu0 = a.mu0 if a.mu0 else math.inf
+    row["meta_mu0"] = a.mu0 if a.mu0 else "none(ii-only)"
+    s["meta"] = meta_series(s, mu0, a.kappa, a.eta, a.tm, a.delta)
     if trig:
         win = s[(s["sec"] >= trig[1]) & (s["sec"] < gen_end)]
         row["meta_frac_after_trigger"] = round(win["meta"].mean(), 3) if len(win) else np.nan
@@ -226,6 +245,7 @@ def main():
     ap.add_argument("--kappa", type=float, default=0.5)
     ap.add_argument("--eta", type=float, default=0.9)
     ap.add_argument("--tm", type=int, default=10)
+    ap.add_argument("--delta", type=int, default=5, help="meta(t) sub-interval length (s), decided 01/12")
     a = ap.parse_args()
     rows = []
     for run in sorted(Path(a.runs_dir).iterdir()):
