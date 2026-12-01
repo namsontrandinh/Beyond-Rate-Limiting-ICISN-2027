@@ -1,0 +1,385 @@
+controller,config,amp,dur,seed,recovered,healthy_at_end,G_frac
+B1 (λ only),lam0.7_thinf_FIFO,1.1,1,50000,True,False,0.87995513787369
+B1 (λ only),lam0.7_thinf_FIFO,1.1,1,50001,True,False,0.8727415704476581
+B1 (λ only),lam0.7_thinf_FIFO,1.1,1,50002,True,False,0.8787199938201271
+B1 (λ only),lam0.7_thinf_FIFO,1.1,2,50000,True,False,0.874509954646783
+B1 (λ only),lam0.7_thinf_FIFO,1.1,2,50001,True,False,0.877589199614272
+B1 (λ only),lam0.7_thinf_FIFO,1.1,2,50002,True,False,0.8709492180770629
+B1 (λ only),lam0.7_thinf_FIFO,1.1,5,50000,True,False,0.8728828189438551
+B1 (λ only),lam0.7_thinf_FIFO,1.1,5,50001,True,False,0.8661654135338346
+B1 (λ only),lam0.7_thinf_FIFO,1.1,5,50002,True,False,0.867826285975854
+B1 (λ only),lam0.7_thinf_FIFO,1.1,10,50000,True,False,0.8690487558008517
+B1 (λ only),lam0.7_thinf_FIFO,1.1,10,50001,True,False,0.8622754491017964
+B1 (λ only),lam0.7_thinf_FIFO,1.1,10,50002,True,False,0.8691856577967105
+B1 (λ only),lam0.7_thinf_FIFO,1.1,15,50000,True,False,0.8597555215477337
+B1 (λ only),lam0.7_thinf_FIFO,1.1,15,50001,True,False,0.8569195713989793
+B1 (λ only),lam0.7_thinf_FIFO,1.1,15,50002,True,False,0.8624474013419766
+B1 (λ only),lam0.7_thinf_FIFO,1.1,20,50000,True,False,0.8603244224297651
+B1 (λ only),lam0.7_thinf_FIFO,1.1,20,50001,True,False,0.8582259859301031
+B1 (λ only),lam0.7_thinf_FIFO,1.1,20,50002,True,False,0.8530531131067324
+B1 (λ only),lam0.7_thinf_FIFO,1.1,30,50000,True,False,0.8468753489410802
+B1 (λ only),lam0.7_thinf_FIFO,1.1,30,50001,True,False,0.8461652904857546
+B1 (λ only),lam0.7_thinf_FIFO,1.1,30,50002,True,False,0.8435483870967742
+B1 (λ only),lam0.7_thinf_FIFO,1.1,40,50000,True,False,0.8405090412072181
+B1 (λ only),lam0.7_thinf_FIFO,1.1,40,50001,True,False,0.8279771436890377
+B1 (λ only),lam0.7_thinf_FIFO,1.1,40,50002,True,False,0.8334432355203869
+B1 (λ only),lam0.7_thinf_FIFO,1.2,1,50000,True,False,0.8855030161510021
+B1 (λ only),lam0.7_thinf_FIFO,1.2,1,50001,True,False,0.8765410695022345
+B1 (λ only),lam0.7_thinf_FIFO,1.2,1,50002,True,False,0.8724689369535205
+B1 (λ only),lam0.7_thinf_FIFO,1.2,2,50000,True,False,0.8720464519096257
+B1 (λ only),lam0.7_thinf_FIFO,1.2,2,50001,True,False,0.8744018908895251
+B1 (λ only),lam0.7_thinf_FIFO,1.2,2,50002,True,False,0.8735409307326064
+B1 (λ only),lam0.7_thinf_FIFO,1.2,5,50000,True,False,0.8689160031315041
+B1 (λ only),lam0.7_thinf_FIFO,1.2,5,50001,True,False,0.8702570379436965
+B1 (λ only),lam0.7_thinf_FIFO,1.2,5,50002,True,False,0.8648900378262274
+B1 (λ only),lam0.7_thinf_FIFO,1.2,10,50000,True,False,0.8623787143723469
+B1 (λ only),lam0.7_thinf_FIFO,1.2,10,50001,True,False,0.858809096914221
+B1 (λ only),lam0.7_thinf_FIFO,1.2,10,50002,True,False,0.859693540159087
+B1 (λ only),lam0.7_thinf_FIFO,1.2,15,50000,True,False,0.8544444027188404
+B1 (λ only),lam0.7_thinf_FIFO,1.2,15,50001,True,False,0.8543293781916491
+B1 (λ only),lam0.7_thinf_FIFO,1.2,15,50002,True,False,0.8562315349729964
+B1 (λ only),lam0.7_thinf_FIFO,1.2,20,50000,True,False,0.845490691538776
+B1 (λ only),lam0.7_thinf_FIFO,1.2,20,50001,True,False,0.852661757265726
+B1 (λ only),lam0.7_thinf_FIFO,1.2,20,50002,True,False,0.8484085696705264
+B1 (λ only),lam0.7_thinf_FIFO,1.2,30,50000,True,False,0.839764527856207
+B1 (λ only),lam0.7_thinf_FIFO,1.2,30,50001,True,False,0.8298889152363059
+B1 (λ only),lam0.7_thinf_FIFO,1.2,30,50002,True,False,0.8296743371868276
+B1 (λ only),lam0.7_thinf_FIFO,1.2,40,50000,True,False,0.8220311427435962
+B1 (λ only),lam0.7_thinf_FIFO,1.2,40,50001,True,False,0.8150988014833659
+B1 (λ only),lam0.7_thinf_FIFO,1.2,40,50002,True,False,0.8178043783025989
+B1 (λ only),lam0.7_thinf_FIFO,1.3,1,50000,True,False,0.8791391368185155
+B1 (λ only),lam0.7_thinf_FIFO,1.3,1,50001,True,False,0.8710375191424196
+B1 (λ only),lam0.7_thinf_FIFO,1.3,1,50002,True,False,0.8734067874692875
+B1 (λ only),lam0.7_thinf_FIFO,1.3,2,50000,True,False,0.8781043166161743
+B1 (λ only),lam0.7_thinf_FIFO,1.3,2,50001,True,False,0.8691217480994766
+B1 (λ only),lam0.7_thinf_FIFO,1.3,2,50002,True,False,0.8720007665772327
+B1 (λ only),lam0.7_thinf_FIFO,1.3,5,50000,True,False,0.8742579393287353
+B1 (λ only),lam0.7_thinf_FIFO,1.3,5,50001,True,False,0.8653747408858377
+B1 (λ only),lam0.7_thinf_FIFO,1.3,5,50002,True,False,0.8681740125930166
+B1 (λ only),lam0.7_thinf_FIFO,1.3,10,50000,True,False,0.8640981334143516
+B1 (λ only),lam0.7_thinf_FIFO,1.3,10,50001,True,False,0.8548081077527098
+B1 (λ only),lam0.7_thinf_FIFO,1.3,10,50002,True,False,0.8641672839154464
+B1 (λ only),lam0.7_thinf_FIFO,1.3,15,50000,True,False,0.8533548362899899
+B1 (λ only),lam0.7_thinf_FIFO,1.3,15,50001,True,False,0.8494651757546342
+B1 (λ only),lam0.7_thinf_FIFO,1.3,15,50002,True,False,0.8530691064531853
+B1 (λ only),lam0.7_thinf_FIFO,1.3,20,50000,True,False,0.8438914027149321
+B1 (λ only),lam0.7_thinf_FIFO,1.3,20,50001,True,False,0.8353036199427271
+B1 (λ only),lam0.7_thinf_FIFO,1.3,20,50002,True,False,0.8439082293154293
+B1 (λ only),lam0.7_thinf_FIFO,1.3,30,50000,True,False,0.8243989927353756
+B1 (λ only),lam0.7_thinf_FIFO,1.3,30,50001,True,False,0.8185269142199194
+B1 (λ only),lam0.7_thinf_FIFO,1.3,30,50002,True,False,0.825489840348331
+B1 (λ only),lam0.7_thinf_FIFO,1.3,40,50000,True,False,0.8114045254355152
+B1 (λ only),lam0.7_thinf_FIFO,1.3,40,50001,True,False,0.8066197457762334
+B1 (λ only),lam0.7_thinf_FIFO,1.3,40,50002,True,False,0.8060407440212578
+B1 (λ only),lam0.7_thinf_FIFO,1.5,1,50000,True,False,0.8735027641277642
+B1 (λ only),lam0.7_thinf_FIFO,1.5,1,50001,True,False,0.8760854078823235
+B1 (λ only),lam0.7_thinf_FIFO,1.5,1,50002,True,False,0.8734403194225823
+B1 (λ only),lam0.7_thinf_FIFO,1.5,2,50000,True,False,0.8785959763679191
+B1 (λ only),lam0.7_thinf_FIFO,1.5,2,50001,True,False,0.87106839979325
+B1 (λ only),lam0.7_thinf_FIFO,1.5,2,50002,True,False,0.8723852982341775
+B1 (λ only),lam0.7_thinf_FIFO,1.5,5,50000,True,False,0.8714285714285714
+B1 (λ only),lam0.7_thinf_FIFO,1.5,5,50001,True,False,0.8616549895853058
+B1 (λ only),lam0.7_thinf_FIFO,1.5,5,50002,True,False,0.8621833134367953
+B1 (λ only),lam0.7_thinf_FIFO,1.5,10,50000,True,False,0.8587009850171717
+B1 (λ only),lam0.7_thinf_FIFO,1.5,10,50001,True,False,0.850017746063176
+B1 (λ only),lam0.7_thinf_FIFO,1.5,10,50002,True,False,0.8464514928843828
+B1 (λ only),lam0.7_thinf_FIFO,1.5,15,50000,True,False,0.8398730205603336
+B1 (λ only),lam0.7_thinf_FIFO,1.5,15,50001,True,False,0.8370339029819172
+B1 (λ only),lam0.7_thinf_FIFO,1.5,15,50002,True,False,0.8401218611521418
+B1 (λ only),lam0.7_thinf_FIFO,1.5,20,50000,True,False,0.830780465540849
+B1 (λ only),lam0.7_thinf_FIFO,1.5,20,50001,True,False,0.8246520226185298
+B1 (λ only),lam0.7_thinf_FIFO,1.5,20,50002,True,False,0.8334585020057517
+B1 (λ only),lam0.7_thinf_FIFO,1.5,30,50000,True,False,0.8114479315263908
+B1 (λ only),lam0.7_thinf_FIFO,1.5,30,50001,True,False,0.8035711131912188
+B1 (λ only),lam0.7_thinf_FIFO,1.5,30,50002,True,False,0.8068983862386948
+B1 (λ only),lam0.7_thinf_FIFO,1.5,40,50000,True,False,0.783640433959015
+B1 (λ only),lam0.7_thinf_FIFO,1.5,40,50001,True,False,0.7822558459422283
+B1 (λ only),lam0.7_thinf_FIFO,1.5,40,50002,True,False,0.7800579471617891
+B1 (λ only),lam0.7_thinf_FIFO,1.75,1,50000,True,False,0.874375528399047
+B1 (λ only),lam0.7_thinf_FIFO,1.75,1,50001,True,False,0.8704043766020123
+B1 (λ only),lam0.7_thinf_FIFO,1.75,1,50002,True,False,0.867991835333168
+B1 (λ only),lam0.7_thinf_FIFO,1.75,2,50000,True,False,0.8778671605224068
+B1 (λ only),lam0.7_thinf_FIFO,1.75,2,50001,True,False,0.8622728392488298
+B1 (λ only),lam0.7_thinf_FIFO,1.75,2,50002,True,False,0.8643806990881459
+B1 (λ only),lam0.7_thinf_FIFO,1.75,5,50000,True,False,0.8587982184645581
+B1 (λ only),lam0.7_thinf_FIFO,1.75,5,50001,True,False,0.8598314500585768
+B1 (λ only),lam0.7_thinf_FIFO,1.75,5,50002,True,False,0.855440034593619
+B1 (λ only),lam0.7_thinf_FIFO,1.75,10,50000,True,False,0.8508338942487473
+B1 (λ only),lam0.7_thinf_FIFO,1.75,10,50001,True,False,0.8398826113438786
+B1 (λ only),lam0.7_thinf_FIFO,1.75,10,50002,True,False,0.8406806592269603
+B1 (λ only),lam0.7_thinf_FIFO,1.75,15,50000,True,False,0.8325131263606593
+B1 (λ only),lam0.7_thinf_FIFO,1.75,15,50001,True,False,0.8264644446462628
+B1 (λ only),lam0.7_thinf_FIFO,1.75,15,50002,True,False,0.8270352800043623
+B1 (λ only),lam0.7_thinf_FIFO,1.75,20,50000,True,False,0.8172479436801839
+B1 (λ only),lam0.7_thinf_FIFO,1.75,20,50001,True,False,0.8104458734880738
+B1 (λ only),lam0.7_thinf_FIFO,1.75,20,50002,True,False,0.8059836326921033
+B1 (λ only),lam0.7_thinf_FIFO,1.75,30,50000,True,False,0.78817375640848
+B1 (λ only),lam0.7_thinf_FIFO,1.75,30,50001,True,False,0.7819369253243963
+B1 (λ only),lam0.7_thinf_FIFO,1.75,30,50002,True,False,0.7829745495844304
+B1 (λ only),lam0.7_thinf_FIFO,1.75,40,50000,True,False,0.7587408506594194
+B1 (λ only),lam0.7_thinf_FIFO,1.75,40,50001,True,False,0.7519044235504073
+B1 (λ only),lam0.7_thinf_FIFO,1.75,40,50002,True,False,0.7565684448583211
+B1 (λ only),lam0.7_thinf_FIFO,2.0,1,50000,True,False,0.8760419674655886
+B1 (λ only),lam0.7_thinf_FIFO,2.0,1,50001,True,False,0.8744354978188597
+B1 (λ only),lam0.7_thinf_FIFO,2.0,1,50002,True,False,0.8756254329920714
+B1 (λ only),lam0.7_thinf_FIFO,2.0,2,50000,True,False,0.8710949464012251
+B1 (λ only),lam0.7_thinf_FIFO,2.0,2,50001,True,False,0.8626815303530125
+B1 (λ only),lam0.7_thinf_FIFO,2.0,2,50002,True,False,0.8741114995965727
+B1 (λ only),lam0.7_thinf_FIFO,2.0,5,50000,True,False,0.8593658527373331
+B1 (λ only),lam0.7_thinf_FIFO,2.0,5,50001,True,False,0.8511306885135514
+B1 (λ only),lam0.7_thinf_FIFO,2.0,5,50002,True,False,0.8554882863911556
+B1 (λ only),lam0.7_thinf_FIFO,2.0,10,50000,True,False,0.8390213323008279
+B1 (λ only),lam0.7_thinf_FIFO,2.0,10,50001,True,False,0.8362369978314405
+B1 (λ only),lam0.7_thinf_FIFO,2.0,10,50002,True,False,0.8267047003034212
+B1 (λ only),lam0.7_thinf_FIFO,2.0,15,50000,True,False,0.8178795449235249
+B1 (λ only),lam0.7_thinf_FIFO,2.0,15,50001,True,False,0.8119055691368819
+B1 (λ only),lam0.7_thinf_FIFO,2.0,15,50002,True,False,0.8205475005410084
+B1 (λ only),lam0.7_thinf_FIFO,2.0,20,50000,True,False,0.8006404278902828
+B1 (λ only),lam0.7_thinf_FIFO,2.0,20,50001,True,False,0.7939862482984887
+B1 (λ only),lam0.7_thinf_FIFO,2.0,20,50002,True,False,0.7922034960651856
+B1 (λ only),lam0.7_thinf_FIFO,2.0,30,50000,True,False,0.7609229997491849
+B1 (λ only),lam0.7_thinf_FIFO,2.0,30,50001,True,False,0.7597682340368688
+B1 (λ only),lam0.7_thinf_FIFO,2.0,30,50002,True,False,0.7575086574320724
+B1 (λ only),lam0.7_thinf_FIFO,2.0,40,50000,True,False,0.7314356435643564
+B1 (λ only),lam0.7_thinf_FIFO,2.0,40,50001,True,False,0.7310936520942787
+B1 (λ only),lam0.7_thinf_FIFO,2.0,40,50002,True,False,0.7314790996784566
+B1 (λ only),lam0.7_thinf_FIFO,2.5,1,50000,True,False,0.8691649476659791
+B1 (λ only),lam0.7_thinf_FIFO,2.5,1,50001,True,False,0.8745171147969479
+B1 (λ only),lam0.7_thinf_FIFO,2.5,1,50002,True,False,0.8645942196971137
+B1 (λ only),lam0.7_thinf_FIFO,2.5,2,50000,True,False,0.8635242324186876
+B1 (λ only),lam0.7_thinf_FIFO,2.5,2,50001,True,False,0.8608698942429575
+B1 (λ only),lam0.7_thinf_FIFO,2.5,2,50002,True,False,0.8587038574771646
+B1 (λ only),lam0.7_thinf_FIFO,2.5,5,50000,True,False,0.853370839193624
+B1 (λ only),lam0.7_thinf_FIFO,2.5,5,50001,True,False,0.8450895178664289
+B1 (λ only),lam0.7_thinf_FIFO,2.5,5,50002,True,False,0.8444407326986249
+B1 (λ only),lam0.7_thinf_FIFO,2.5,10,50000,True,False,0.8157682448057652
+B1 (λ only),lam0.7_thinf_FIFO,2.5,10,50001,True,False,0.8184516314710221
+B1 (λ only),lam0.7_thinf_FIFO,2.5,10,50002,True,False,0.8168060891106883
+B1 (λ only),lam0.7_thinf_FIFO,2.5,15,50000,True,False,0.7959351442114285
+B1 (λ only),lam0.7_thinf_FIFO,2.5,15,50001,True,False,0.7957880743733711
+B1 (λ only),lam0.7_thinf_FIFO,2.5,15,50002,True,False,0.7929075542389126
+B1 (λ only),lam0.7_thinf_FIFO,2.5,20,50000,True,False,0.7714188845567045
+B1 (λ only),lam0.7_thinf_FIFO,2.5,20,50001,True,False,0.7706431341994275
+B1 (λ only),lam0.7_thinf_FIFO,2.5,20,50002,True,False,0.7702894870492636
+B1 (λ only),lam0.7_thinf_FIFO,2.5,30,50000,True,False,0.7276768581297173
+B1 (λ only),lam0.7_thinf_FIFO,2.5,30,50001,True,False,0.7188467614533965
+B1 (λ only),lam0.7_thinf_FIFO,2.5,30,50002,True,False,0.7238839214688008
+B1 (λ only),lam0.7_thinf_FIFO,2.5,40,50000,True,False,0.6821922736744269
+B1 (λ only),lam0.7_thinf_FIFO,2.5,40,50001,True,False,0.6819264831492665
+B1 (λ only),lam0.7_thinf_FIFO,2.5,40,50002,True,False,0.6816438438258472
+B1 (λ only),lam0.7_thinf_FIFO,3.0,1,50000,True,False,0.8756879498133395
+B1 (λ only),lam0.7_thinf_FIFO,3.0,1,50001,True,False,0.8682096586464156
+B1 (λ only),lam0.7_thinf_FIFO,3.0,1,50002,True,False,0.8695178581665998
+B1 (λ only),lam0.7_thinf_FIFO,3.0,2,50000,True,False,0.8603732203966649
+B1 (λ only),lam0.7_thinf_FIFO,3.0,2,50001,True,False,0.8617013218194902
+B1 (λ only),lam0.7_thinf_FIFO,3.0,2,50002,True,False,0.8564249280054208
+B1 (λ only),lam0.7_thinf_FIFO,3.0,5,50000,True,False,0.844972611642373
+B1 (λ only),lam0.7_thinf_FIFO,3.0,5,50001,True,False,0.8365320979483786
+B1 (λ only),lam0.7_thinf_FIFO,3.0,5,50002,True,False,0.8330160008787668
+B1 (λ only),lam0.7_thinf_FIFO,3.0,10,50000,True,False,0.8053731660265827
+B1 (λ only),lam0.7_thinf_FIFO,3.0,10,50001,True,False,0.7995993392612378
+B1 (λ only),lam0.7_thinf_FIFO,3.0,10,50002,True,False,0.8080304025856404
+B1 (λ only),lam0.7_thinf_FIFO,3.0,15,50000,True,False,0.7756924912639563
+B1 (λ only),lam0.7_thinf_FIFO,3.0,15,50001,True,False,0.7684123418843835
+B1 (λ only),lam0.7_thinf_FIFO,3.0,15,50002,True,False,0.7715172273467173
+B1 (λ only),lam0.7_thinf_FIFO,3.0,20,50000,True,False,0.7394822795300541
+B1 (λ only),lam0.7_thinf_FIFO,3.0,20,50001,True,False,0.738448804712985
+B1 (λ only),lam0.7_thinf_FIFO,3.0,20,50002,True,False,0.7362536004401437
+B1 (λ only),lam0.7_thinf_FIFO,3.0,30,50000,True,False,0.6871942011476895
+B1 (λ only),lam0.7_thinf_FIFO,3.0,30,50001,True,False,0.6860696517412935
+B1 (λ only),lam0.7_thinf_FIFO,3.0,30,50002,True,False,0.6858456436539041
+B1 (λ only),lam0.7_thinf_FIFO,3.0,40,50000,True,False,0.639817223198594
+B1 (λ only),lam0.7_thinf_FIFO,3.0,40,50001,True,False,0.6410819949281488
+B1 (λ only),lam0.7_thinf_FIFO,3.0,40,50002,True,False,0.6425958618741614
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.1,1,50000,True,True,1.0
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.1,1,50001,True,True,1.0
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.1,1,50002,True,True,1.0
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.1,2,50000,True,True,1.0
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.1,2,50001,True,True,1.0
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.1,2,50002,True,True,1.0
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.1,5,50000,True,True,1.0
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.1,5,50001,True,True,1.0
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.1,5,50002,True,True,1.0
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.1,10,50000,True,True,0.9214521704256823
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.1,10,50001,True,True,1.0
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.1,10,50002,True,True,0.9263405222640356
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.1,15,50000,True,False,0.9152827372517901
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.1,15,50001,True,True,0.9203623147468128
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.1,15,50002,True,True,0.9196709503771939
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.1,20,50000,True,True,0.9101410367905622
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.1,20,50001,True,True,0.9110918315384471
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.1,20,50002,True,False,0.9112656780217102
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.1,30,50000,True,True,0.8974578479175196
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.1,30,50001,True,True,0.8997247638176002
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.1,30,50002,True,False,0.896607341490545
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.1,40,50000,True,True,0.8929461960436638
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.1,40,50001,True,False,0.8811872179356529
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.1,40,50002,True,False,0.8881195735795142
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.2,1,50000,True,True,1.0
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.2,1,50001,True,True,1.0
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.2,1,50002,True,True,1.0
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.2,2,50000,True,True,1.0
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.2,2,50001,True,True,1.0
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.2,2,50002,True,True,1.0
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.2,5,50000,True,False,0.917015141967883
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.2,5,50001,True,True,0.9230798653610771
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.2,5,50002,True,False,0.9158699081906138
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.2,10,50000,True,False,0.9096422073984233
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.2,10,50001,True,True,0.9118241011607059
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.2,10,50002,True,False,0.9106316246906117
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.2,15,50000,True,False,0.9018175673138308
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.2,15,50001,True,True,0.9065785521177531
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.2,15,50002,True,False,0.9073784836566869
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.2,20,50000,True,False,0.8933893203522723
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.2,20,50001,True,True,0.9048100886315513
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.2,20,50002,True,False,0.8998340512017303
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.2,30,50000,True,True,0.8888704349591245
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.2,30,50001,True,True,0.881546066431972
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.2,30,50002,True,False,0.8810583129718099
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.2,40,50000,True,True,0.8707503883810831
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.2,40,50001,True,True,0.8666403912646231
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.2,40,50002,True,False,0.8670692692045006
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.3,1,50000,True,True,1.0
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.3,1,50001,True,True,1.0
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.3,1,50002,True,True,1.0
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.3,2,50000,True,True,1.0
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.3,2,50001,True,True,0.9998662948389808
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.3,2,50002,True,True,1.0
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.3,5,50000,True,True,0.9209429213655838
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.3,5,50001,True,True,0.9173116786794211
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.3,5,50002,True,False,0.9181644724289257
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.3,10,50000,True,True,0.9107532802916659
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.3,10,50001,True,True,0.9068998553528826
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.3,10,50002,True,True,0.914743699314379
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.3,15,50000,True,True,0.8995236845066197
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.3,15,50001,True,True,0.901080848998488
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.3,15,50002,True,True,0.9026210206606922
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.3,20,50000,True,True,0.8899006008456346
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.3,20,50001,True,True,0.8861516998311183
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.3,20,50002,True,False,0.8927796427842796
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.3,30,50000,True,True,0.8699976448848711
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.3,30,50001,True,True,0.8690270581462292
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.3,30,50002,True,False,0.8738026124818578
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.3,40,50000,True,True,0.8558921598345309
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.3,40,50001,True,True,0.856081691988583
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.3,40,50002,True,False,0.8530026572187777
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.5,1,50000,True,True,1.0
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.5,1,50001,True,True,1.0
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.5,1,50002,True,True,1.0
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.5,2,50000,True,True,0.92499131173495
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.5,2,50001,True,True,0.9244022436204223
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.5,2,50002,True,False,0.9221197538201967
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.5,5,50000,True,True,0.9171581769436997
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.5,5,50001,True,True,0.9129142207915167
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.5,5,50002,True,False,0.911015102419798
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.5,10,50000,True,True,0.9041023512095709
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.5,10,50001,True,True,0.9007154465469898
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.5,10,50002,True,False,0.8948004836759371
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.5,15,50000,True,False,0.8850356206858366
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.5,15,50001,True,True,0.8869594010411876
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.5,15,50002,True,False,0.888330871491876
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.5,20,50000,True,True,0.8751437699680511
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.5,20,50001,True,True,0.873640713353632
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.5,20,50002,True,True,0.881101972780393
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.5,30,50000,True,True,0.8546005706134094
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.5,30,50001,True,True,0.8513625686582716
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.5,30,50002,True,False,0.8526866465685405
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.5,40,50000,True,True,0.8254175994489409
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.5,40,50001,True,True,0.828576341127923
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.5,40,50002,True,False,0.8244441015618303
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.75,1,50000,True,True,0.999654138805626
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.75,1,50001,True,True,0.999521787367535
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.75,1,50002,True,True,0.9995040155662807
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.75,2,50000,True,True,0.9237996026004591
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.75,2,50001,True,True,0.9130583085406757
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.75,2,50002,True,False,0.9136588145896657
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.75,5,50000,True,False,0.9041103646108553
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.75,5,50001,True,True,0.9108688258191301
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.75,5,50002,True,False,0.9043223222846829
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.75,10,50000,True,True,0.8960062822526363
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.75,10,50001,True,True,0.8898281622030676
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.75,10,50002,True,False,0.888496785160003
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.75,15,50000,True,True,0.8764567058780484
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.75,15,50001,True,True,0.8755426391790028
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.75,15,50002,True,False,0.8740571096206627
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.75,20,50000,True,True,0.860170252505298
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.75,20,50001,True,True,0.8587740705773376
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.75,20,50002,True,False,0.8519502603889892
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.75,30,50000,True,True,0.8295863932381876
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.75,30,50001,True,True,0.8279625332989602
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.75,30,50002,True,False,0.8269578235506685
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.75,40,50000,True,True,0.7988395551628125
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.75,40,50001,True,True,0.7963877918601385
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,1.75,40,50002,True,True,0.799388053744845
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.0,1,50000,True,True,0.9225526999711233
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.0,1,50001,True,True,0.9987701058861964
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.0,1,50002,True,True,0.9989223308444307
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.0,2,50000,True,True,0.9166539050535988
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.0,2,50001,True,True,0.9127327190687445
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.0,2,50002,True,True,0.9223690782648788
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.0,5,50000,True,True,0.9048590259286537
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.0,5,50001,True,True,0.9015767914258459
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.0,5,50002,True,False,0.9038092731169857
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.0,10,50000,True,True,0.8833268801740509
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.0,10,50001,True,True,0.8853052523247693
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.0,10,50002,True,False,0.8739802685368557
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.0,15,50000,True,True,0.8609788098276389
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.0,15,50001,True,True,0.8597812315982941
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.0,15,50002,True,True,0.8669840582846425
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.0,20,50000,True,True,0.8427784717701498
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.0,20,50001,True,True,0.8405465777808803
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.0,20,50002,True,False,0.8372971655407758
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.0,30,50000,True,True,0.8009865395869911
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.0,30,50001,True,True,0.8045184344109003
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.0,30,50002,True,False,0.8004961374533831
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.0,40,50000,True,True,0.7701877330590202
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.0,40,50001,True,True,0.7734612233093942
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.0,40,50002,True,True,0.7727491961414791
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.5,1,50000,True,False,0.9147757659103064
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.5,1,50001,True,True,0.9251792200803367
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.5,1,50002,True,False,0.9126874038041309
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.5,2,50000,True,False,0.9079281946183916
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.5,2,50001,True,True,0.9109673269387215
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.5,2,50002,True,False,0.906846833245263
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.5,5,50000,True,True,0.8973839662447257
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.5,5,50001,True,True,0.894937226060471
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.5,5,50002,True,False,0.8917469331700165
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.5,10,50000,True,False,0.8588817381639567
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.5,10,50001,True,True,0.8663344965284023
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.5,10,50002,True,False,0.8627975442501705
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.5,15,50000,True,True,0.8377730747030941
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.5,15,50001,True,True,0.8418079096045198
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.5,15,50002,True,False,0.8376579245447416
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.5,20,50000,True,True,0.8115951856246821
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.5,20,50001,True,True,0.8153593387421874
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.5,20,50002,True,True,0.8132893177585915
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.5,30,50000,True,True,0.7657349366764743
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.5,30,50001,True,True,0.7607266982622433
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.5,30,50002,True,True,0.7644700416839024
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.5,40,50000,True,False,0.717960633816541
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.5,40,50001,True,True,0.7214721352254507
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,2.5,40,50002,True,True,0.7197135408863452
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,3.0,1,50000,True,True,0.9210830158180349
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,3.0,1,50001,True,True,0.9182964757961419
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,3.0,1,50002,True,False,0.9179231401326224
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,3.0,2,50000,True,False,0.9050689153164054
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,3.0,2,50001,True,True,0.9114494565011552
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,3.0,2,50002,True,False,0.9043272035987878
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,3.0,5,50000,True,True,0.888255500881998
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,3.0,5,50001,True,True,0.8854143687035811
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,3.0,5,50002,True,False,0.8792061806598074
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,3.0,10,50000,True,True,0.8474771251084013
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,3.0,10,50001,True,True,0.8463958106350824
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,3.0,10,50002,True,True,0.8531548010157873
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,3.0,15,50000,True,True,0.8156993096394783
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,3.0,15,50001,True,True,0.8126931585969297
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,3.0,15,50002,True,False,0.813805615843733
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,3.0,20,50000,True,False,0.7781406912689514
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,3.0,20,50001,True,True,0.7815213333982505
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,3.0,20,50002,True,False,0.7769183468720671
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,3.0,30,50000,True,False,0.7222440350347327
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,3.0,30,50001,True,True,0.726232473993668
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,3.0,30,50002,True,False,0.7238920711486283
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,3.0,40,50000,True,False,0.6731107205623902
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,3.0,40,50001,True,True,0.678036066497605
+"B4 (λ, θ, p)",laminf_th0.5_LIFO,3.0,40,50002,True,True,0.6781583221523904

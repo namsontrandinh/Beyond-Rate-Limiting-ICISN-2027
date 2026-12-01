@@ -1,0 +1,9 @@
+# Huang-style trigger: client withholds requests for 10 s [PROPOSED length], then sends the
+# backlog at once. Arrival time at the server = actual send time.
+name: S6
+split: train
+T: 300.0
+trigger: [60.0, 70.0]
+stall: [60.0, 70.0]
+segments: [[0.0, 300.0, 0.8]]
+client: {timeout: 1.0, max_retries: 1, backoff: [0.0]}

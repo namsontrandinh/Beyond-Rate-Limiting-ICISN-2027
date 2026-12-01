@@ -1,0 +1,6 @@
+name: S1
+split: train
+T: 300.0
+trigger: [60.0, 70.0]
+segments: [[0.0, 60.0, 0.8], [60.0, 70.0, 1.5], [70.0, 300.0, 0.8]]
+client: {timeout: 1.0, max_retries: 1, backoff: [0.0]}

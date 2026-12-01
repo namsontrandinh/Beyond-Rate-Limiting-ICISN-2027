@@ -1,0 +1,15 @@
+# Server model [PROPOSED, provisional - recalibrate on phase A data]. See sim/config.py ServiceConfig.
+threads: 100
+cores: 2.0
+cpu_work: 0.004      # core-seconds per task before GC overhead
+cpu_cv: 0.5          # [PROPOSED] jitter; 0 makes 100 threads run in lockstep (artifact seen vs JVM)
+sleep_s: 0.100       # Huang: Thread.sleep(100)
+heap_mb: 256.0
+mem_task_mb: 1.8     # measured from object layout of Huang's task (65536 x int[2] + outer array)
+mem_queued_mb: 0.0
+gc_base: 0.8         # h(U) = gc_base + gc_beta * U / (1 - U)
+gc_beta: 0.6
+u_cap: 0.97
+tau_up: 2.0
+tau_down: 10.0
+gc_tick: 0.05

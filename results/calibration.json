@@ -1,0 +1,9 @@
+{
+ "mu0": 221,
+ "seeds": [
+  101,
+  102,
+  103
+ ],
+ "service": "/home/claude/metastable-control/scenarios/service.yaml"
+}

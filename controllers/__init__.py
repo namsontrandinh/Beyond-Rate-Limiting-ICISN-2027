@@ -1,0 +1,87 @@
+"""Controllers. Interface used by the simulator:
+    interval: float                       control period Delta T (s)
+    reset(ctx) -> Control                 called once at t = 0; ctx has mu0, d, K, scenario, seed
+    decide(t, obs) -> Control             called every `interval`; obs = observation dict of the
+                                          last interval (see Simulator._observation)
+"""
+from __future__ import annotations
+
+import math
+
+from sim.config import INF, Control
+
+POLICIES = ("FIFO", "ORIG", "LIFO")
+LAM_LEVELS = (0.3, 0.5, 0.7, 0.9, 1.1, INF)       # x mu0
+THETA_LEVELS = (INF, 1.0, 0.5)                    # x d
+
+
+def grid_controls():
+    """The 54 fixed configurations of phase C / the RL action set: (lam_mult, theta_mult, p)."""
+    return [(l, th, p) for l in LAM_LEVELS for th in THETA_LEVELS for p in POLICIES]
+
+
+class Fixed:
+    """Constant (lambda, theta, p). lam_mult in units of mu0, theta_mult in units of d.
+    B0 = Fixed(INF, INF, 'FIFO'); B1 = Fixed(l*, INF, 'FIFO'); B3 = Fixed(l*, 1, 'ORIG')."""
+
+    def __init__(self, lam_mult=INF, theta_mult=INF, policy="FIFO", interval=1.0):
+        self.lam_mult, self.theta_mult, self.policy = lam_mult, theta_mult, policy
+        self.interval = interval
+        self.name = Control(lam_mult, theta_mult, policy).key().replace("lam=", "lam_x_mu0=") \
+            .replace("theta=", "theta_x_d=")
+
+    def reset(self, ctx):
+        self.c = Control(self.lam_mult * ctx["mu0"], self.theta_mult * ctx["d"], self.policy)
+        return self.c
+
+    def decide(self, t, obs):
+        return self.c
+
+
+class AIMD:
+    """B2: additive-increase / multiplicative-decrease on lambda only (theta = inf, FIFO).
+    Signal: p95 latency of attempts completed in the last interval > d/2 -> lam *= beta;
+    otherwise lam += alpha*mu0 per second. If nothing completed but work is queued, treat it
+    as congested. [PROPOSED; parameters recorded in the run metadata]"""
+
+    def __init__(self, alpha=0.05, beta=0.7, thresh_frac=0.5, lam0_mult=1.1, lam_min_mult=0.1,
+                 lam_max_mult=1.5, interval=1.0):
+        self.alpha, self.beta, self.thresh_frac = alpha, beta, thresh_frac
+        self.lam0_mult, self.lam_min_mult, self.lam_max_mult = lam0_mult, lam_min_mult, lam_max_mult
+        self.interval = interval
+        self.name = f"AIMD(a={alpha},b={beta},thr={thresh_frac}d)"
+
+    def reset(self, ctx):
+        self.mu0, self.d = ctx["mu0"], ctx["d"]
+        self.lam = self.lam0_mult * self.mu0
+        return Control(self.lam, INF, "FIFO")
+
+    def decide(self, t, obs):
+        p95 = obs["lat_p95"]
+        congested = (p95 > self.thresh_frac * self.d) if not math.isnan(p95) else obs["queue_len"] > 0
+        if congested:
+            self.lam *= self.beta
+        else:
+            self.lam += self.alpha * self.mu0 * self.interval
+        self.lam = min(max(self.lam, self.lam_min_mult * self.mu0), self.lam_max_mult * self.mu0)
+        return Control(self.lam, INF, "FIFO")
+
+
+class Delayed:
+    """Exploratory: behave like B0 until t_on, then switch to `inner` (tests ESCAPE from an
+    already-stuck state instead of PREVENTION). Not part of the paper protocol."""
+
+    def __init__(self, inner, t_on, interval=1.0):
+        self.inner, self.t_on, self.interval = inner, t_on, interval
+        self.name = f"Delayed({getattr(inner, 'name', inner)},t_on={t_on})"
+
+    def reset(self, ctx):
+        self._c = self.inner.reset(ctx)
+        return Control()
+
+    def decide(self, t, obs):
+        if t + 1e-9 < self.t_on:
+            return Control()
+        if t - self.t_on < self.interval - 1e-9:
+            return self._c
+        return self.inner.decide(t, obs)

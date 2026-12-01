@@ -1,0 +1,7 @@
+numpy>=1.26
+pandas>=2.1
+pyyaml>=6
+matplotlib>=3.8
+scipy>=1.11
+pytest>=7
+d3rlpy>=2.8   # phase D only
