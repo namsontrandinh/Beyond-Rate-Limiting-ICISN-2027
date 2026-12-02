@@ -12,7 +12,7 @@ For every run directory (containing job.csv, gc.csv, params.txt) this script:
 Labels computed:
   huang_success   Huang's criterion, recomputed offline (the original code exits early
                   on success and then never writes job.csv, so we run with detection off).
-  meta_*          our meta(t) definition (kappa, eta, delta=5 s, T_m=10 s) with a post-hoc d,
+  meta_*          our meta(t) definition (kappa=0.5, eta=1.0, delta=5 s, T_m=10 s) with a post-hoc d,
                   because the original testbed has no client timeout.
   end_*           simple "state at the end of the load" numbers, for eyeballing.
 
@@ -252,7 +252,7 @@ def main():
     ap.add_argument("--mu0", nargs="+", default=None, type=_parse_mu0,
                     help="one value for all runs (--mu0 268) or per heap (--mu0 256m=268 384m=318)")
     ap.add_argument("--kappa", type=float, default=0.5)
-    ap.add_argument("--eta", type=float, default=0.9)
+    ap.add_argument("--eta", type=float, default=1.0)   # decided 02/12 (item 10)
     ap.add_argument("--tm", type=int, default=10)
     ap.add_argument("--delta", type=int, default=5, help="meta(t) sub-interval length (s), decided 01/12")
     a = ap.parse_args()
