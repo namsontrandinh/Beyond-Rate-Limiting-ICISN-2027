@@ -41,7 +41,8 @@ public class GCMetastabilityCtl {
     static final class Params {
         double baseRps = 150, T = 300, trigStart = 60, trigDur = 10, trigMult = 1.5;
         boolean stall = false;
-        double d = 1.0, backoff = 0.0, bucketS = 0.1;
+        double d = 1.0, backoff = 0.0, bucketS = 1.0;   // 1 s decided 01/12 (0.1 = ablation)
+        double ctlOn = 0;   // protocol E: controls (lambda, theta, policy) act only from this time (s); before: B0
         int K = 1, threads = 100;
         double lambda = Double.POSITIVE_INFINITY, theta = Double.POSITIVE_INFINITY;
         String policy = "FIFO";
@@ -62,6 +63,7 @@ public class GCMetastabilityCtl {
             d = num(m, "d", d); K = (int) num(m, "K", K); backoff = num(m, "backoff", backoff);
             lambda = num(m, "lambda", lambda); theta = num(m, "theta", theta);
             bucketS = num(m, "bucket_s", bucketS);
+            ctlOn = num(m, "ctl_on", ctlOn);
             policy = m.getOrDefault("policy", policy).toUpperCase(Locale.ROOT);
             threads = (int) num(m, "threads", threads);
             seed = (long) num(m, "seed", seed);
@@ -87,9 +89,9 @@ public class GCMetastabilityCtl {
         String describe() {
             return String.format(Locale.ROOT,
                 "base_rps=%s T=%s trig_start=%s trig_dur=%s trig_mult=%s stall=%s d=%s K=%d backoff=%s "
-                + "lambda=%s theta=%s policy=%s bucket_s=%s threads=%d seed=%d",
+                + "lambda=%s theta=%s policy=%s bucket_s=%s ctl_on=%s threads=%d seed=%d",
                 baseRps, T, trigStart, trigDur, trigMult, stall, d, K, backoff, lambda, theta,
-                policy, bucketS, threads, seed);
+                policy, bucketS, ctlOn, threads, seed);
         }
     }
 
@@ -126,7 +128,8 @@ public class GCMetastabilityCtl {
     static void arrive(int a) {
         long t = now();
         tArrive[a] = t;
-        if (!Double.isInfinite(P.lambda)) {
+        if (!ctlActive(t)) { tokT = t; tokens = Math.max(1.0, P.lambda * P.bucketS); }   // bucket full at switch-on
+        else if (!Double.isInfinite(P.lambda)) {
             double capT = Math.max(1.0, P.lambda * P.bucketS);
             tokens = Math.min(capT, tokens + P.lambda * (t - tokT) / 1e9);
             tokT = t;
@@ -146,8 +149,10 @@ public class GCMetastabilityCtl {
         } finally { qLock.unlock(); }
     }
 
+    static boolean ctlActive(long t) { return t >= ns(P.ctlOn); }
+
     static Integer popNext() {   // caller holds qLock; both deques are in arrival order
-        switch (P.policy) {
+        switch (ctlActive(now()) ? P.policy : "FIFO") {
             case "ORIG":
                 return !qOrig.isEmpty() ? qOrig.pollFirst() : qRetry.pollFirst();
             case "FIFO":
@@ -181,7 +186,7 @@ public class GCMetastabilityCtl {
                     return;
                 } finally { qLock.unlock(); }
                 long t = now();
-                if (t - tArrive[a] > thetaNs) { drop(a, t); continue; }
+                if (ctlActive(t) && t - tArrive[a] > thetaNs) { drop(a, t); continue; }
                 state.set(a, ST_RUNNING);
                 tStart[a] = t;
                 doWork();
@@ -215,6 +220,7 @@ public class GCMetastabilityCtl {
             while (running) {
                 try { Thread.sleep(100); } catch (InterruptedException e) { return; }
                 long t = now();
+                if (!ctlActive(t)) continue;
                 qLock.lock();
                 try {
                     sweep(qOrig, t, thetaNs);
