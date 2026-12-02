@@ -16,7 +16,7 @@ Labels computed:
                   because the original testbed has no client timeout.
   end_*           simple "state at the end of the load" numbers, for eyeballing.
 
-Usage: python3 summarize.py RUNS_DIR [--d 1.0] [--mu0 RPS] [--kappa 0.5] [--eta 0.9] [--tm 10] [--delta 5]
+Usage: python3 summarize.py RUNS_DIR [--d 1.0] [--mu0 RPS | --mu0 256m=268 384m=318] [--kappa 0.5] [--eta 0.9] [--tm 10] [--delta 5]
 """
 import argparse
 import gzip
@@ -90,6 +90,13 @@ def per_second(j: pd.DataFrame, d: float, t_end: int) -> pd.DataFrame:
     s["running"] = s_cum - c_cum
     s["queued"] = np.maximum(a_cum - s_cum, 0)   # ms-vs-ns clock rounding can give -1
     return s
+
+
+def _parse_mu0(v: str) -> dict:
+    if "=" in v:
+        k, x = v.split("=", 1)
+        return {k: float(x)}
+    return {"*": float(v)}
 
 
 def meta_series(s: pd.DataFrame, mu0: float, kappa: float, eta: float, tm: int,
@@ -198,8 +205,9 @@ def summarize_run(run: Path, a) -> dict:
     # mu0 = rps/eta, but Poisson noise pushes single seconds above rps, so (i) failed at random
     # and meta came out ~0 even during a long zero-goodput stretch (bug found on the 01/12 smoke run).
     # Now: no mu0 -> mu0 = inf -> (i) always true -> meta reflects condition (ii) only; flagged in meta_mu0.
-    mu0 = a.mu0 if a.mu0 else math.inf
-    row["meta_mu0"] = a.mu0 if a.mu0 else "none(ii-only)"
+    mu0 = a.mu0.get(row["heap"], a.mu0.get("*")) if a.mu0 else None
+    row["meta_mu0"] = mu0 if mu0 else "none(ii-only)"
+    mu0 = mu0 or math.inf
     s["meta"] = meta_series(s, mu0, a.kappa, a.eta, a.tm, a.delta)
     if trig:
         win = s[(s["sec"] >= trig[1]) & (s["sec"] < gen_end)]
@@ -241,12 +249,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("runs_dir")
     ap.add_argument("--d", type=float, default=1.0, help="post-hoc client timeout (s)")
-    ap.add_argument("--mu0", type=float, default=None)
+    ap.add_argument("--mu0", nargs="+", default=None, type=_parse_mu0,
+                    help="one value for all runs (--mu0 268) or per heap (--mu0 256m=268 384m=318)")
     ap.add_argument("--kappa", type=float, default=0.5)
     ap.add_argument("--eta", type=float, default=0.9)
     ap.add_argument("--tm", type=int, default=10)
     ap.add_argument("--delta", type=int, default=5, help="meta(t) sub-interval length (s), decided 01/12")
     a = ap.parse_args()
+    if a.mu0:   # list of {heap: mu0} dicts -> one dict
+        a.mu0 = {k: v for d in a.mu0 for k, v in d.items()}
     rows = []
     for run in sorted(Path(a.runs_dir).iterdir()):
         if (run / "job.csv").exists() and (run / "params.txt").exists():
