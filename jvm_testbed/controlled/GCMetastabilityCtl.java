@@ -45,6 +45,8 @@ public class GCMetastabilityCtl {
         double ctlOn = 0;   // protocol E: controls (lambda, theta, policy) act only from this time (s); before: B0
         int K = 1, threads = 100;
         double lambda = Double.POSITIVE_INFINITY, theta = Double.POSITIVE_INFINITY;
+        // two-phase reference (mdp.md 8): lambda = brakeLambda for brakeS seconds from ctl_on, then `lambda`
+        double brakeLambda = Double.POSITIVE_INFINITY, brakeS = 0;
         String policy = "FIFO";
         long seed = 1;
         String out = "events.csv";
@@ -63,6 +65,7 @@ public class GCMetastabilityCtl {
             d = num(m, "d", d); K = (int) num(m, "K", K); backoff = num(m, "backoff", backoff);
             lambda = num(m, "lambda", lambda); theta = num(m, "theta", theta);
             bucketS = num(m, "bucket_s", bucketS);
+            brakeLambda = num(m, "brake_lambda", brakeLambda); brakeS = num(m, "brake_s", brakeS);
             ctlOn = num(m, "ctl_on", ctlOn);
             policy = m.getOrDefault("policy", policy).toUpperCase(Locale.ROOT);
             threads = (int) num(m, "threads", threads);
@@ -91,7 +94,8 @@ public class GCMetastabilityCtl {
                 "base_rps=%s T=%s trig_start=%s trig_dur=%s trig_mult=%s stall=%s d=%s K=%d backoff=%s "
                 + "lambda=%s theta=%s policy=%s bucket_s=%s ctl_on=%s threads=%d seed=%d",
                 baseRps, T, trigStart, trigDur, trigMult, stall, d, K, backoff, lambda, theta,
-                policy, bucketS, ctlOn, threads, seed);
+                policy, bucketS, ctlOn, threads, seed)
+                + String.format(Locale.ROOT, " brake_lambda=%s brake_s=%s", brakeLambda, brakeS);
         }
     }
 
@@ -128,10 +132,11 @@ public class GCMetastabilityCtl {
     static void arrive(int a) {
         long t = now();
         tArrive[a] = t;
-        if (!ctlActive(t)) { tokT = t; tokens = Math.max(1.0, P.lambda * P.bucketS); }   // bucket full at switch-on
-        else if (!Double.isInfinite(P.lambda)) {
-            double capT = Math.max(1.0, P.lambda * P.bucketS);
-            tokens = Math.min(capT, tokens + P.lambda * (t - tokT) / 1e9);
+        double lam = lamAt(t);
+        if (!ctlActive(t)) { tokT = t; tokens = Math.max(1.0, lamAt(ns(P.ctlOn)) * P.bucketS); }   // bucket full at switch-on
+        else if (!Double.isInfinite(lam)) {
+            double capT = Math.max(1.0, lam * P.bucketS);
+            tokens = Math.min(capT, tokens + lam * (t - tokT) / 1e9);
             tokT = t;
             if (tokens < 1.0) {
                 tReject[a] = t;
@@ -150,6 +155,8 @@ public class GCMetastabilityCtl {
     }
 
     static boolean ctlActive(long t) { return t >= ns(P.ctlOn); }
+    /** Rate limit in force at time t (control active): brake_lambda during [ctl_on, ctl_on + brake_s), else lambda. */
+    static double lamAt(long t) { return (P.brakeS > 0 && t < ns(P.ctlOn + P.brakeS)) ? P.brakeLambda : P.lambda; }
 
     static Integer popNext() {   // caller holds qLock; both deques are in arrival order
         switch (ctlActive(now()) ? P.policy : "FIFO") {
@@ -327,7 +334,7 @@ public class GCMetastabilityCtl {
         Thread.sleep(2000);   // JVM warm-up padding, as in the original
         t0 = System.nanoTime();
         tokT = 0;
-        tokens = Double.isInfinite(P.lambda) ? 0 : Math.max(1.0, P.lambda * P.bucketS);
+        tokens = Double.isInfinite(lamAt(0)) ? 0 : Math.max(1.0, lamAt(0) * P.bucketS);
         Thread[] ws = new Thread[P.threads];
         for (int i = 0; i < ws.length; i++) { ws[i] = new Thread(new Worker(), "w" + i); ws[i].setDaemon(true); ws[i].start(); }
         Thread sw = new Thread(new Sweeper(), "sweeper"); sw.setDaemon(true); sw.start();
