@@ -1,0 +1,11 @@
+{
+ "data": "results/datasets/d_smoke.npz",
+ "algo": "cql",
+ "steps": 5000,
+ "alpha": 1.0,
+ "gamma": 0.99,
+ "lr": 0.0003,
+ "seed": 0,
+ "out": "results/models/cql_smoke.d3",
+ "train_s": 45.3
+}
