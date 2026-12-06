@@ -101,13 +101,15 @@ if [[ "${1:-}" == image ]]; then
       for t in javac jps jstat python3; do command -v $t >/dev/null && echo "has:$t" || echo "no:$t"; done
       echo "nproc:$(nproc)"
       cat /sys/fs/cgroup/memory.max 2>/dev/null || cat /sys/fs/cgroup/memory/memory.limit_in_bytes 2>/dev/null
-      java -XX:+PrintCommandLineFlags -version 2>&1 | grep -oE "Use[A-Za-z]+GC" | head -1' 2>&1)
+      java -XX:+PrintFlagsFinal -version 2>/dev/null | awk '"'"'/ Use(Serial|Parallel|ParallelOld|ConcMarkSweep|G1)GC / && $4=="true"{print $2}'"'"' | head -1' 2>&1)
     echo "$out" | sed 's/^/        | /'
     echo "$out" | grep -q '1\.8\.0' && pass "JDK 8 inside image" || fail "image is not JDK 8" "rebuild from original/Dockerfile"
     for t in javac jps jstat; do echo "$out" | grep -q "has:$t" && pass "$t in image" || fail "$t missing in image" "image needs openjdk-8-jdk (not jre)"; done
     echo "$out" | grep -q 'nproc:2' && pass "container sees 2 CPUs" || warn "container does not see 2 CPUs" "JVM sizing (GC threads) will differ from m5.large; tell Claude"
     echo "$out" | grep -qE '^1073741824$' && pass "memory limit 1 GiB applied" || warn "1 GiB limit not visible in container" "tell Claude"
-    gc=$(echo "$out" | grep -oE 'Use[A-Za-z]+GC' | head -1); echo "        info: JVM default GC in container = ${gc:-unknown}"
+    gc=$(echo "$out" | grep -oE 'Use[A-Za-z]+GC' | head -1)
+    # JDK 8: on a non-server-class machine (< 2 GB visible) no Use*GC flag is set and HotSpot falls back to Serial
+    echo "        info: JVM default GC in container = ${gc:-SerialGC (no Use*GC flag true -> JDK 8 fallback; confirm 'DefNew' in gc.log)}"
     javac_ok=$(docker run --rm -v "$here/../original/GCMetastability.java":/t/GCMetastability.java:ro "$IMAGE" \
       /bin/bash -c 'cd /tmp && javac -d . /t/GCMetastability.java && echo OK' 2>&1 | tail -1)
     [[ "$javac_ok" == OK ]] && pass "GCMetastability.java compiles in image" || fail "compile failed: $javac_ok" "send this output to Claude"

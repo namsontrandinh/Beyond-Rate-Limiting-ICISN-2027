@@ -1,4 +1,4 @@
-# metastable-control
+# Beyond-Rate-Limiting-ICISN-2027
 
 Simulator, metrics and experiments for controlling (lambda, theta, p) against metastable failures.
 
@@ -28,3 +28,27 @@ metric module (sim and JVM logs), `scenarios/` S1-S6 + `service.yaml`, `experime
 
 `jvm_testbed/original/` is copied unmodified from https://github.com/lexiangh/Metastability
 (Huang et al., "Metastable Failures in the Wild", OSDI 2022); see its LICENSE.
+
+## Reproducing the paper tables and Figure 1
+
+Paper names and code IDs: see the table at the top of `SUPPLEMENTARY.md` (e.g. Spike = S1, BestFixed = B4).
+Run from the repository root with `export PYTHONPATH=$PWD:$PWD/experiments`; `pip install -r requirements.txt`.
+CPU only; times are for 2 cores.
+
+| Output | Command | Needs | Time |
+|---|---|---|---|
+| Fixed-configuration sweep (protocol E / P) | `python experiments/sweep.py --protocol E` (and `--protocol P`) | — | ~2 h each |
+| Baselines and two-phase on test seeds | `python experiments/evaluate.py --fixed 0.7 0.5 LIFO --name B4 --split test --protocols E P`; `--aimd --name B2`; `--two-phase 0.6 40 --name TP_0.6x40` | — | ~10 min |
+| **Table 2** (simulator, protocol E) | `python experiments/table2.py` | sweep E, `results/D/eval_test.csv` | seconds |
+| Capacity ratio C in the simulator | `python experiments/capacity.py s0`, then `python experiments/capacity.py c2` | — | ~15 min |
+| JVM runs (E2, E3, E4) | `jvm_testbed/controlled/sweep_ctl.sh thetacheck | e3 | e4` (see `jvm_testbed/controlled/README.md`) | Docker, PC | ~1–2.5 h |
+| JVM metrics, validity check | `python experiments/jvm_metrics.py --mu0 262 jvm_testbed/controlled/runs/e3_* --out results/phaseE/e3_jvm_metrics.csv` | JVM runs | seconds |
+| **Table 3** (simulator vs. JVM) | simulator column: `results/C2/capacity_C.csv` + `results/D/sim_thdFIFO_S1_C.csv`; JVM column: `results/phaseE/e3_jvm_metrics.csv` | above | — |
+| Offline datasets | `python experiments/collect_data.py --seeds 8 --eps 0.1 0.2 --out results/datasets/d_main_part1.npz`, RH top-ups with `--seed-start 8` / `10`, `merge_datasets.py`; `--lam-only --seeds 16` for B6 | — | ~20 min each |
+| Training (27 models) | `python experiments/train_grid.py --data-dir results/datasets --out-dir results/models --device cuda:0 --parallel 6` (Colab notebook: `colab/train_grid_colab.ipynb`) | datasets | ~4.5 h on Colab |
+| Model selection (validation) | `python experiments/evaluate.py --model M.d3 --name NAME --split val` for each model | models | ~25 min |
+| **Table 4** (RQ3, Holm test) | `python experiments/evaluate.py --model ... --split test --protocols E P` for the 9 selected models, then `python experiments/analyze_d.py` | above | ~30 min |
+| **Figure 1** | `python experiments/fig1_jvm.py jvm_testbed/controlled/runs/e3_B0_s1 results/fig1_stuck_jvm.pdf` | E3 run | seconds |
+
+Seed sets (`experiments/common.py`): test = C2 seeds `1000·(i+1)+k`, train = 200000+, validation = 300000+.
+Bug log of the learning pipeline: `results/D/bug_log.md`.

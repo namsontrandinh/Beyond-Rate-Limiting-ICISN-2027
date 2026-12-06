@@ -1,15 +1,18 @@
-# Server model [PROPOSED, provisional - recalibrate on phase A data]. See sim/config.py ServiceConfig.
+# Server model, calibrated on the PC GC testbed (heap 256m), 02/12/2026 — "fit3".
+# Stage 1+2a (experiments/fit_loadcurve.py, fit_stage2.py:static_loss): capacity and overload throughput;
+# stage 2b (fit_stage2.py:dynamic_loss): GC filter time constants on the PC drain times.
+# Previous provisional values: results/phaseA/service_pre_fit3.yaml. Notes: results/phaseA/calibration_stage1_note.md
 threads: 100
 cores: 2.0
-cpu_work: 0.004      # core-seconds per task before GC overhead
-cpu_cv: 0.5          # [PROPOSED] jitter; 0 makes 100 threads run in lockstep (artifact seen vs JVM)
+cpu_work: 0.0023473  # core-seconds per task before GC overhead (fit3; was 0.004)
+cpu_cv: 0.5          # jitter; 0 makes 100 threads run in lockstep (artifact seen vs JVM)
 sleep_s: 0.100       # Huang: Thread.sleep(100)
 heap_mb: 256.0
 mem_task_mb: 1.8     # measured from object layout of Huang's task (65536 x int[2] + outer array)
 mem_queued_mb: 0.0
-gc_base: 0.8         # h(U) = gc_base + gc_beta * U / (1 - U)
-gc_beta: 0.6
+gc_base: 0.98069     # h(U) = gc_base + gc_beta * U / (1 - U)   (fit3; was 0.8)
+gc_beta: 1.24458     # (fit3; was 0.6)
 u_cap: 0.97
-tau_up: 2.0
-tau_down: 10.0
+tau_up: 0.25         # GC load reacts within ~0.25 s to a burst (fit3; was 2.0: a 1 s stall at 0.71 mu0 then never got stuck)
+tau_down: 10.0       # insensitive in 5-40 s (stage 2b)
 gc_tick: 0.05

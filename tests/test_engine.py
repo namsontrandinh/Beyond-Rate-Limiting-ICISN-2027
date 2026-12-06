@@ -23,8 +23,8 @@ def s1(T=150.0, client=None):
                     client=client or ClientConfig(1.0, 1, [0.0]))
 
 
-def run(ctrl, sc=None, seed=1):
-    return Simulator(sc or s1(), ServiceConfig(), MU0, ctrl, seed).run()
+def run(ctrl, sc=None, seed=1, bucket_s=1.0):
+    return Simulator(sc or s1(), ServiceConfig(), MU0, ctrl, seed).run(bucket_s=bucket_s)
 
 
 def paths(log):
@@ -77,13 +77,14 @@ def test_theta_respected():
     assert ((dropped["drop"] - dropped["arrive"]) <= 0.5 + 0.1 + 1e-6).all()   # sweep every 100 ms
 
 
-def test_token_bucket_rate():
+@pytest.mark.parametrize("bucket_s", [0.1, 1.0])   # 1.0 = main setting (01/12), 0.1 = ablation
+def test_token_bucket_rate(bucket_s):
     lam = 0.5 * MU0
-    r = run(Fixed(0.5, INF, "FIFO"))
+    r = run(Fixed(0.5, INF, "FIFO"), bucket_s=bucket_s)
     adm = np.sort(r.log.loc[r.log["type"] == "admit", "t"].to_numpy())
-    # admitted in any 1-s window <= lam*1 + bucket depth (0.1 s * lam)
+    # admitted in any 1-s window <= lam*1 + bucket depth (bucket_s * lam)
     j = np.searchsorted(adm, adm + 1.0, side="left")
-    assert (j - np.arange(len(adm))).max() <= lam * 1.1 + 1
+    assert (j - np.arange(len(adm))).max() <= lam * (1.0 + bucket_s) + 1
     assert (r.log["type"] == "reject").sum() > 0
 
 
@@ -114,3 +115,20 @@ def test_stall_burst():
     a = r.log[(r.log["type"] == "arrive") & (r.log["attempt_index"] == 0)]["t"]
     assert ((a > 60.0) & (a < 70.0)).sum() == 0
     assert (a == 70.0).sum() > 0.8 * MU0 * 10 * 0.8
+
+
+def test_escape_protocol_prefix_identical():
+    """Protocol E: before t_on every controller must reproduce B0 exactly (same seed)."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
+    from common import run_episode
+    sc = s1()
+    t_on = 75.0
+    _, rb = run_episode(sc, ServiceConfig(), MU0, {"kind": "fixed"}, 7, keep=True)
+    _, re = run_episode(sc, ServiceConfig(), MU0,
+                        {"kind": "fixed", "lam_mult": 0.5, "theta_mult": 1.0, "policy": "LIFO"},
+                        7, keep=True, t_on=t_on)
+    pre = lambda r: r.log[r.log["t"] < t_on - 1e-6].reset_index(drop=True)
+    pd.testing.assert_frame_equal(pre(rb), pre(re))
+    after = lambda r: r.log[r.log["t"] >= t_on]
+    assert not after(rb).equals(after(re))     # and the controller does act afterwards

@@ -23,8 +23,8 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from scipy.stats import mannwhitneyu  # noqa: E402
 
-TRAIN = ["S1", "S2", "S3", "S4", "S6"]
-ORDER = ["S1", "S2", "S3", "S4", "S6", "S5"]
+TRAIN = ["S1", "S2", "S3", "S4", "S6", "S7"]
+ORDER = ["S1", "S2", "S3", "S4", "S6", "S7", "S5"]
 
 
 def pm(x, nd=3):

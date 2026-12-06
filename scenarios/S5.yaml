@@ -1,7 +1,8 @@
+# rho0 = 0.70 mu0 (base load, decision 28, 03/12); triggers keep absolute multiples of mu0
 # test only (out of distribution): S2 trigger with the S4 client
 name: S5
 split: test
 T: 300.0
 trigger: [60.0, 80.0]
-segments: [[0.0, 60.0, 0.8], [60.0, 80.0, 2.0], [80.0, 300.0, 0.8]]
+segments: [[0.0, 60.0, 0.7], [60.0, 80.0, 2.0], [80.0, 300.0, 0.7]]
 client: {timeout: 3.0, max_retries: 4, backoff: [0.0]}

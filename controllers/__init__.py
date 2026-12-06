@@ -68,8 +68,8 @@ class AIMD:
 
 
 class Delayed:
-    """Exploratory: behave like B0 until t_on, then switch to `inner` (tests ESCAPE from an
-    already-stuck state instead of PREVENTION). Not part of the paper protocol."""
+    """Protocol E (escape, main protocol for RQ1 since 01/12): behave like B0 until t_on, then
+    switch to `inner`. t_on comes from experiments/common.py:escape_t_on (first meta = 1 under B0)."""
 
     def __init__(self, inner, t_on, interval=1.0):
         self.inner, self.t_on, self.interval = inner, t_on, interval
@@ -80,8 +80,17 @@ class Delayed:
         return Control()
 
     def decide(self, t, obs):
+        # Fix 04/12 (bug log D-1): a stateful inner controller (LearnedPolicy: EWMA features) must see every
+        # observation from t = 0, as in the offline dataset, not only those after t_on. Inner controllers
+        # with an `observe` method get the B0-phase observations; ones with `first_decision_at_switch`
+        # decide already at t_on (same switch time as fixed configurations, whose reset control acts at t_on).
+        obs_fn = getattr(self.inner, "observe", None)
         if t + 1e-9 < self.t_on:
+            if obs_fn: obs_fn(t, obs)
             return Control()
         if t - self.t_on < self.interval - 1e-9:
+            if getattr(self.inner, "first_decision_at_switch", False):
+                return self.inner.decide(t, obs)
+            if obs_fn: obs_fn(t, obs)
             return self._c
         return self.inner.decide(t, obs)

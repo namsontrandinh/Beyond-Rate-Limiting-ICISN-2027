@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Phase A: run Huang et al.'s ORIGINAL GCMetastability.java once, with pinned CPU/memory.
 # Differences vs original run.sh (documented on purpose):
-#   * docker run --cpus=2 --cpuset-cpus=0,1 -m 1g  (original: only -m=1g)
+#   * docker run --cpus=2 --cpuset-cpus=1,5 -m 1g  (original: only -m=1g); 1,5 = one physical core + its HT sibling, like m5.large
 #   * auto_detection is always 0: in the original code a "Success" run calls System.exit
 #     before writing job.csv, so we would lose the data. Huang's criterion is recomputed
 #     offline by summarize.py instead.

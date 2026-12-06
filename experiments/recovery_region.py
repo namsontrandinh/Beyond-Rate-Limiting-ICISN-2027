@@ -1,109 +1,69 @@
-"""Recovery region on S1: trigger amplitude (x mu0) x trigger duration (s), 8 x 8 grid.
+"""Recovery region (decision 11, 02/12): x = base load rho (x mu0), y = trigger duration (s), colour = G_frac,
+contour where M > 0 (some time labelled metastable). S1-like trigger (1.5 mu0), S1 client (d = 1 s, K = 1),
+protocol E (B0 until t_on, then the controller; t_on capped at 120 s when B0 never gets stuck).
 
-For each cell and each controller (B1 = best lambda-only, B4 = best 3-variable; names read from
-the sweep via analyze_c.best, or given explicitly) run N seeds of S1 with that trigger and record
-the fraction of seeds that recover (meta definition) and that are healthy at the end.
+One panel per controller: B0 (no control), B1 (best lambda-only on the C2 train scenarios),
+B4 (best fixed 3-variable config on the C2 train scenarios).
 
-  python experiments/recovery_region.py --sweep results/sweep_fixed.csv --seeds 10
-  python experiments/recovery_region.py --b1 lam0.9_thinf_FIFO --b4 lam1.1_th0.5_LIFO --seeds 3
-Output: results/recovery_region.csv, figures/fig_recovery_region.pdf
+  python experiments/recovery_region.py --b1 lam0.3_thinf_FIFO --b4 laminf_th0.5_LIFO --seeds 5
+Output: results/recovery_region.csv (+ the figure is drawn separately, see plot in the analysis cell)
 """
 from __future__ import annotations
 
 import argparse
+import dataclasses
 from multiprocessing import Pool
 
-import matplotlib
+import numpy as np
+import pandas as pd
 
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
+from common import ROOT, escape_t_on, mu0, run_episode, scenario, service
 
-from common import ROOT, mu0, run_episode, scenario, service  # noqa: E402
-from metrics import LabelParams  # noqa: E402
-
-AMPS = (1.1, 1.2, 1.3, 1.5, 1.75, 2.0, 2.5, 3.0)
-DURS = (1, 2, 5, 10, 15, 20, 30, 40)
+RHOS = (0.50, 0.55, 0.60, 0.65, 0.70, 0.75)
+DURS = (1, 2, 5, 10, 20, 40)
 INF = float("inf")
 
 
 def parse(name: str) -> dict:
-    """'lam1.1_th0.5_LIFO' -> fixed controller spec."""
+    """'lam1.1_th0.5_LIFO' -> fixed controller spec; 'B0' -> no control."""
+    if name == "B0":
+        return {"kind": "fixed"}
     lam, th, p = name.split("_")
     f = lambda x: INF if x == "inf" else float(x)
     return {"kind": "fixed", "lam_mult": f(lam[3:]), "theta_mult": f(th[2:]), "policy": p}
 
 
-def job(args):
-    label, cname, amp, dur, seed, mu, bucket, delta = args
+def make_scenario(rho: float, dur: float):
     sc = scenario("S1")
     t0 = sc.trigger[0]
-    sc.segments = [[0.0, t0, 0.8], [t0, t0 + dur, amp], [t0 + dur, sc.T, 0.8]]
-    sc.trigger = [t0, t0 + dur]
-    m = run_episode(sc, service(), mu, parse(cname), seed, bucket_s=bucket,
-                    labels=LabelParams(delta=delta))
-    return {"controller": label, "config": cname, "amp": amp, "dur": dur, "seed": seed,
-            "recovered": m["recovered"], "healthy_at_end": m["healthy_at_end"], "G_frac": m["G_frac"]}
+    return dataclasses.replace(sc, name=f"S1_rho{rho:g}_d{dur:g}", trigger=[t0, t0 + dur],
+                               segments=[[0.0, t0, rho], [t0, t0 + dur, 1.5], [t0 + dur, sc.T, rho]])
+
+
+def job(args):
+    label, cname, rho, dur, seed, mu = args
+    sc, svc = make_scenario(rho, dur), service()
+    t_on, capped = escape_t_on(sc, svc, mu, seed)
+    m = run_episode(sc, svc, mu, parse(cname), seed, t_on=t_on)
+    return dict(controller=label, config=cname, rho=rho, dur=dur, seed=seed, t_on=t_on, capped=capped,
+                G_frac=m["G_frac"], M=m["M"], recovered=m["recovered"], recovery_time=m["recovery_time"])
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--sweep")
-    ap.add_argument("--b1")
-    ap.add_argument("--b4")
-    ap.add_argument("--seeds", type=int, default=10)
-    ap.add_argument("--bucket", type=float, default=0.1)
-    ap.add_argument("--tag", default="")
-    ap.add_argument("--delta", type=float, default=1.0, help="label bin width delta (s)")
-    ap.add_argument("--metric", default="recovered", choices=["recovered", "healthy_at_end", "G_frac"])
-    ap.add_argument("--from-csv", default=None, help="only re-plot an existing result csv")
+    ap.add_argument("--b1", required=True)
+    ap.add_argument("--b4", required=True)
+    ap.add_argument("--seeds", type=int, default=5)
+    ap.add_argument("--procs", type=int, default=None)
+    ap.add_argument("--out", default=str(ROOT / "results" / "recovery_region.csv"))
     a = ap.parse_args()
-    if a.sweep:
-        from analyze_c import TRAIN, best
-        df = pd.read_csv(a.sweep)
-        df = df[df["config"] != "B2_AIMD"]
-        lam_only = [c for c in df["config"].unique() if c.endswith("_thinf_FIFO")]
-        a.b1 = a.b1 or best(df, TRAIN, lam_only)
-        a.b4 = a.b4 or best(df, TRAIN)
-    if a.from_csv:
-        res = pd.read_csv(a.from_csv)
-        return plot(res, a)
     mu = mu0()
-    jobs = [(lab, c, amp, dur, 50000 + i, mu, a.bucket, a.delta)
-            for lab, c in (("B1 (λ only)", a.b1), ("B4 (λ, θ, p)", a.b4))
-            for amp in AMPS for dur in DURS for i in range(a.seeds)]
-    with Pool() as pool:
-        rows = pool.map(job, jobs, chunksize=4)
-    res = pd.DataFrame(rows)
-    res.to_csv(ROOT / "results" / f"recovery_region{a.tag}.csv", index=False)
-    plot(res, a)
-
-
-def plot(res, a):
-    fig, axes = plt.subplots(1, 2, figsize=(6.4, 2.9), sharey=True)
-    for ax, (lab, g) in zip(axes, res.groupby("controller", sort=False)):
-        # paper definition: recovered = meta returns to 0 and stays 0 until T
-        grid = g.groupby(["dur", "amp"])[a.metric].mean().unstack().loc[list(DURS), list(AMPS)]
-        im = ax.imshow(grid.to_numpy(), origin="lower", cmap="Blues", vmin=0, vmax=1, aspect="auto")
-        for (i, j), v in np.ndenumerate(grid.to_numpy()):
-            ax.text(j, i, f"{v:.2f}"[1:] if v < 0.995 else "1", ha="center", va="center", fontsize=5.5,
-                    color="white" if v > 0.6 else "#222222")
-        ax.set_xticks(range(len(AMPS)), [f"{x:g}" for x in AMPS], fontsize=6.5)
-        ax.set_yticks(range(len(DURS)), [str(x) for x in DURS], fontsize=6.5)
-        ax.set_title(f"{lab}: {g['config'].iloc[0]}", fontsize=7)
-        ax.set_xlabel("trigger load (× μ0)", fontsize=7)
-        ax.tick_params(length=0)
-    axes[0].set_ylabel("trigger duration (s)", fontsize=7)
-    cb = fig.colorbar(im, ax=axes, fraction=0.03, pad=0.02)
-    cb.set_label({"recovered": f"fraction recovered (meta, δ={a.delta:g} s)",
-                  "healthy_at_end": "fraction healthy at end",
-                  "G_frac": "mean G_frac"}[a.metric], fontsize=7)
-    cb.ax.tick_params(labelsize=6)
-    out = ROOT / "figures" / f"fig_recovery_region{a.tag}{'' if a.metric == 'recovered' else '_' + a.metric}"
-    fig.savefig(f"{out}.pdf", bbox_inches="tight")
-    fig.savefig(f"{out}.png", dpi=200, bbox_inches="tight")
-    print(out)
+    ctrls = [("B0", "B0"), ("B1", a.b1), ("B4", a.b4)]
+    jobs = [(lab, c, r, d, 8000 + s, mu) for lab, c in ctrls for r in RHOS for d in DURS for s in range(a.seeds)]
+    with Pool(a.procs) as p:
+        df = pd.DataFrame(p.map(job, jobs, chunksize=4))
+    df.to_csv(a.out, index=False)
+    print(df.groupby(["controller", "rho", "dur"])[["G_frac", "M"]].mean().unstack("dur").round(2).to_string())
 
 
 if __name__ == "__main__":

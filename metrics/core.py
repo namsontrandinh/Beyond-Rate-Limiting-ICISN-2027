@@ -33,8 +33,8 @@ import pandas as pd
 @dataclass(frozen=True)
 class LabelParams:
     kappa: float = 0.5
-    eta: float = 0.9
-    delta: float = 1.0
+    eta: float = 1.0       # decided 02/12 (writing chat, item 10): was 0.9
+    delta: float = 5.0     # decided 01/12 (writing chat): delta = 5 s, T_m = 10 s, eta = 0.9, kappa = 0.5
     T_m: float = 10.0
 
 
@@ -126,16 +126,68 @@ def _recovery(flags: np.ndarray, grid: np.ndarray, t_from: float, step: float) -
     return float(last + step - t_from)
 
 
+def first_meta_time(log: pd.DataFrame, T: float, mu0: float, d: float,
+                    p: LabelParams = LabelParams(), t_min: float = 0.0) -> float:
+    """First grid time t >= t_min with meta(t) = 1 (the label is known at t), or nan.
+    Used by protocol E (escape): the evaluated controller is switched on at this time."""
+    att = attempt_table(log)
+    s = bin_series(att, T, d, p.delta)
+    meta = meta_series(s, mu0, p)
+    grid = s["t"].to_numpy()
+    hit = np.nonzero((meta == 1) & (grid >= t_min - 1e-9))[0]
+    return float(grid[hit[0]]) if len(hit) else float("nan")
+
+
+def pre_trigger_check(log: pd.DataFrame, T: float, mu0: float, d: float, trig_start: float,
+                      warmup: float = 20.0, p: LabelParams = LabelParams(),
+                      min_gp_frac: float = 0.9) -> dict:
+    """Decision 32 (03/12): a JVM run with a trigger is valid iff, on [warmup, trig_start),
+    goodput >= min_gp_frac * original load and no grid point there has meta = 1.
+    meta(t) uses bins before t, so grid points in (warmup, trig_start] are checked."""
+    att = attempt_table(log)
+    s1 = bin_series(att, T, d, 1.0)
+    w = s1[(s1.t >= warmup) & (s1.t < trig_start)]
+    gp_frac = float(w.goodput.sum() / max(w.arr_orig.sum(), 1))
+    s = bin_series(att, T, d, p.delta)
+    meta = meta_series(s, mu0, p)
+    g = s["t"].to_numpy()
+    n_meta = int(meta[(g > warmup + 1e-9) & (g <= trig_start + 1e-9)].sum())
+    return dict(pre_gp_frac=gp_frac, pre_meta_points=n_meta,
+                valid=bool(gp_frac >= min_gp_frac and n_meta == 0))
+
+
+def service_median(log: pd.DataFrame, t0: float, t1: float, att: pd.DataFrame | None = None) -> float:
+    """Median service time (complete - start) of attempts completed in [t0, t1); nan if none."""
+    att = attempt_table(log) if att is None else att
+    c = att[(att.t_complete >= t0) & (att.t_complete < t1)]
+    return float((c.t_complete - c.t_start).median()) if len(c) else float("nan")
+
+
+def capacity_C(log: pd.DataFrame, T: float, S0: float, window: float = 30.0,
+               att: pd.DataFrame | None = None) -> float:
+    """mdp.md section 7 / decision 35: C = median service time over the last `window` s / S0.
+    C ~ 1: capacity recovered; C >> 1: the service is still slowed down (GC)."""
+    return service_median(log, T - window, T, att) / S0
+
+
 def episode_metrics(log: pd.DataFrame, T: float, mu0: float, d: float,
                     trigger_end: float | None, p: LabelParams = LabelParams(),
-                    att: pd.DataFrame | None = None) -> dict:
+                    att: pd.DataFrame | None = None, t_from: float = 0.0) -> dict:
+    """Episode metrics on the window [t_from, T).
+
+    t_from = 0 (protocol P): whole episode, as before.
+    t_from = t_on (protocol E, decided 01/12): only requests whose ORIGINAL attempt arrives in
+    [t_on, T) count for G / G_frac; M, rates and wasted_ratio use the same window; G is per
+    second of the window (T - t_on). Pass trigger_end = t_on so recovery is measured from t_on.
+    """
     att = attempt_table(log) if att is None else att
     s = bin_series(att, T, d, p.delta)
     meta = meta_series(s, mu0, p)
     grid = s["t"].to_numpy()
+    in_win = grid >= t_from - 1e-9
 
-    in_T = att["t_arrive"].to_numpy() < T
-    a = att[in_T]
+    ta = att["t_arrive"].to_numpy()
+    a = att[(ta < T) & (ta >= t_from)]
     useful = (a["r"] <= d).to_numpy()
     # G: requests whose ORIGINAL attempt arrived in [0, T), with >= 1 useful attempt (any time)
     orig_reqs = a.loc[a["k"] == 0, "request_id"].unique()
@@ -144,9 +196,9 @@ def episode_metrics(log: pd.DataFrame, T: float, mu0: float, d: float,
     n_done = int((~np.isnan(a["t_complete"].to_numpy())).sum())
 
     out = {
-        "G": n_ok / T,
+        "G": n_ok / (T - t_from),
         "G_frac": n_ok / max(len(orig_reqs), 1),
-        "M": float(meta.mean()),
+        "M": float(meta[in_win].mean()) if in_win.any() else float("nan"),
         "rejection_rate": float((~np.isnan(a["t_reject"].to_numpy())).sum()) / max(len(a), 1),
         "drop_rate": float((~np.isnan(a["t_drop"].to_numpy())).sum()) / max(len(a), 1),
         "wasted_ratio": float((~useful & ~np.isnan(a["t_complete"].to_numpy())).sum()) / max(n_done, 1),

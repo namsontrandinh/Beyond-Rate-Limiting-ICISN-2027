@@ -8,6 +8,9 @@
 #   MU0=262 BASE=0.70 TP_LAM=<x> TP_HOLD=<s> ./sweep_ctl.sh e3 [SEEDS]
 #                                           # step E3 (decision 36): B0, lambda-only, theta=d+FIFO, B4, two-phase,
 #                                           #   S1-like, protocol E (ctl_on=90), default seeds "1 2 3 4 5"
+#   MU0=262 BASE=0.70 ./sweep_ctl.sh e4 [SEEDS]
+#                                           # step E4 (decision 46): B0 and B4 under the S4 client (d=3 s, K=4,
+#                                           #   b=0), ctl_on=120, default seeds "1 2 3 4 5"
 # Base load of every scenario: BASE (default 0.75, decision pending on the 0.75 / 0.70 checks).
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -50,6 +53,16 @@ case "${1:-}" in
       "$here/run_ctl.sh" "$heap" "$runs/e3_B4_s$seed"       $common seed=$seed lambda="$l07" theta=0.5 policy=LIFO
       "$here/run_ctl.sh" "$heap" "$runs/e3_TP_s$seed"       $common seed=$seed theta=0.5 policy=LIFO \
                                                             brake_lambda="$lb" brake_s="$hold"
+    done ;;
+  e4)
+    # Decision 46: S4 client (d = 3 s, K = 4, backoff 0), same load and trigger as E3, controller on at 120 s
+    # (cap of protocol E). B4 = lambda 0.7 mu0, theta = d/2 = 1.5 s, LIFO. Output runs/e4_<cfg>_s<seed>.
+    b=$(rps "$base_frac"); trig=$(python3 -c "print(1.5 / $base_frac)")
+    common="base_rps=$b trig_mult=$trig d=3 K=4 backoff=0 T=300 ctl_on=120"
+    l07=$(rps 0.7)
+    for seed in ${2:-1 2 3 4 5}; do
+      "$here/run_ctl.sh" "$heap" "$runs/e4_B0_s$seed" $common seed=$seed
+      "$here/run_ctl.sh" "$heap" "$runs/e4_B4_s$seed" $common seed=$seed lambda="$l07" theta=1.5 policy=LIFO
     done ;;
   *) sed -n '2,11p' "$0"; exit 1 ;;
 esac

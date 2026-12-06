@@ -10,7 +10,7 @@ Phase A only runs that code; nothing in `GCMetastability.java` is changed.
 nproc; lscpu -e; free -h            # send this output back
 sudo apt update && sudo apt install -y docker.io python3-pandas python3-matplotlib
 sudo usermod -aG docker $USER       # then log out / log in
-cd metastable-control/jvm_testbed/original && docker build -t exp . && cd ../phaseA
+cd Beyond-Rate-Limiting-ICISN-2027/jvm_testbed/original && docker build -t exp . && cd ../phaseA
 ```
 
 ## 1. Smoke test (~3 min)
@@ -46,3 +46,9 @@ HEAPS=256m ./sweep.sh grid "120 140 160 180 200 220" && python3 summarize.py run
 `huang_success=False` with a clearly negative slope is a *slow drain*, not metastable; rerun it with `repeat` (600 s).
 
 **Do not run anything else on the PC while experiments run.**
+
+## Lab PC layout (decided 01/12/2026)
+PC: 4 physical cores / 8 threads (CPU k and k+4 are HT siblings of core k).
+Huang's m5.large = 2 vCPU = 1 physical core + HT sibling, so every run is pinned to `CPUSET=1,5` (default).
+All runs are SEQUENTIAL, one at a time, nothing heavy running on the PC (decision 01/12: reliability over speed).
+Order: ./preflight.sh -> build image -> ./preflight.sh image -> smoke test -> load test -> python3 loadtest_mu0.py runs (mu0 + optional refine) -> grid -> reference runs.

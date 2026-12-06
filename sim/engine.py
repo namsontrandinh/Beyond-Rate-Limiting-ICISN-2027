@@ -81,6 +81,7 @@ class Simulator:
         self.a_req.append(req)
         self.a_k.append(k)
         self.a_arr.append(0.0)
+        self.a_start.append(0.0)
         self.a_state.append(-1)
         self.a_failed.append(False)
         return a
@@ -156,6 +157,7 @@ class Simulator:
                 self._advance_cpu(t)
                 started = True
             self.a_state[a] = S_CPU
+            self.a_start[a] = t
             self.n_running += 1
             self._log(a, t, T_START)
             heapq.heappush(self.cpu_heap, (self.V + self._work(), a))
@@ -227,6 +229,7 @@ class Simulator:
         self._log(a, t, T_COMPLETE)
         r = t - self.a_arr[a]
         self.w_lat.append(r)
+        self.w_svc.append(t - self.a_start[a])
         if r <= self.cl.timeout:
             self.req_ok[self.a_req[a]] = True
             self.w_good += 1
@@ -265,6 +268,9 @@ class Simulator:
             "running": self.n_running,
             "lat_mean": float(lat.mean()) if lat is not None else float("nan"),
             "lat_p95": float(np.percentile(lat, 95)) if lat is not None else float("nan"),
+            "lat_med": float(np.median(lat)) if lat is not None else float("nan"),
+            "svc_med": float(np.median(self.w_svc)) if self.w_svc else float("nan"),
+            "threads": self.cfg.threads,
             "drop_rate": self.w_drops / dt,
             "reject_rate": self.w_rejects / dt,
             "lam": self.control.lam, "theta": self.control.theta, "policy": self.control.policy,
@@ -281,6 +287,7 @@ class Simulator:
         self.w_arr_orig = self.w_arr_total = self.w_done = self.w_good = 0
         self.w_drops = self.w_rejects = 0
         self.w_lat = []
+        self.w_svc = []
         if t + self.ctrl.interval < self.t_end:
             self._push(t + self.ctrl.interval, EV_CONTROL)
 
@@ -298,13 +305,14 @@ class Simulator:
             self._dispatch(t)
 
     # --------------------------------------------------------------------- run
-    def run(self, bucket_s: float = 0.1) -> RunResult:
+    def run(self, bucket_s: float = 1.0) -> RunResult:
         sc, cl = self.sc, self.cl
         self.bucket_s = bucket_s                # token bucket depth in seconds [PROPOSED]
         self._heap, self._seq = [], 0
         self._L_att, self._L_t, self._L_typ = [], [], []
         self._type_count = [0] * 6
         self.a_req, self.a_k, self.a_arr, self.a_state, self.a_failed = [], [], [], [], []
+        self.a_start = []
         self.q_orig, self.q_retry = deque(), deque()
         self.n_running = 0
         self.cpu_heap, self.V, self.V_t, self.cpu_rate, self.cpu_version = [], 0.0, 0.0, 0.0, 0
@@ -313,6 +321,7 @@ class Simulator:
         self.w_arr_orig = self.w_arr_total = self.w_done = self.w_good = 0
         self.w_drops = self.w_rejects = 0
         self.w_lat = []
+        self.w_svc = []
         self.t_end = sc.T + cl.tail
         self.tokens, self.tok_t = 0.0, 0.0
         self._set_control(self.ctrl.reset(self._context()), 0.0)

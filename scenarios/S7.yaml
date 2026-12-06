@@ -1,0 +1,9 @@
+# S7 "slow recovery" (decisions 18, 22, 02/12): base load 0.55 mu0, S1-like trigger (1.5 mu0 for 10 s),
+# client without retries (d = 1 s, K = 0, b = 0), normal service. Train/test split like S1-S4, S6.
+# Not a metastable failure in the strict sense: B0 recovers on its own after ~100 s of zero goodput.
+name: S7
+split: train
+T: 300.0
+trigger: [60.0, 70.0]
+segments: [[0.0, 60.0, 0.55], [60.0, 70.0, 1.5], [70.0, 300.0, 0.55]]
+client: {timeout: 1.0, max_retries: 0, backoff: [0.0]}
