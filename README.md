@@ -48,6 +48,8 @@ CPU only; times are for 2 cores.
 | Training (27 models) | `python experiments/train_grid.py --data-dir results/datasets --out-dir results/models --device cuda:0 --parallel 6` (Colab notebook: `colab/train_grid_colab.ipynb`) | datasets | ~4.5 h on Colab |
 | Model selection (validation) | `python experiments/evaluate.py --model M.d3 --name NAME --split val` for each model | models | ~25 min |
 | **Table 4** (RQ3, Holm test) | `python experiments/evaluate.py --model ... --split test --protocols E P` for the 9 selected models, then `python experiments/analyze_d.py` | above | ~30 min |
+| E4 metrics (Retry scenario on the JVM) | `python experiments/e4_metrics.py jvm_testbed/controlled/runs` | E4 runs | seconds |
+| Normalized score, bootstrap CI, online budget (decision 48.2–48.4) | `python experiments/muc48_scores.py` | sweep E/P, `results/D/eval_*.csv` | ~1 min |
 | **Figure 1** | `python experiments/fig1_jvm.py jvm_testbed/controlled/runs/e3_B0_s1 results/fig1_stuck_jvm.pdf` | E3 run | seconds |
 
 Seed sets (`experiments/common.py`): test = C2 seeds `1000·(i+1)+k`, train = 200000+, validation = 300000+.
