@@ -3,6 +3,8 @@
   python experiments/sweep.py --seeds 20 --out results/sweep_fixed.csv
   python experiments/sweep.py --seeds 3 --scenarios S1 S6 --out results/sweep_quick.csv
   python experiments/sweep.py --protocol E --seeds 20 --out results/sweep_fixed_E.csv
+  python experiments/sweep.py --protocol E --split val --seeds 10 --scenarios S1 S2 S3 S4 S6 S7 \
+      --out results/phaseD/muc49_2_sweep_val_E.csv          # decision 49.2: fixed configs chosen on val seeds
 
 --protocol P (prevention): controllers active from t = 0, metrics on [0, T).
 --protocol E (escape, main for RQ1, decided 01/12): per (scenario, seed) B0 is run once to find
@@ -69,6 +71,8 @@ def main():
     ap.add_argument("--procs", type=int, default=None)
     ap.add_argument("--bucket", type=float, default=1.0, help="token bucket depth (s); 1.0 decided 01/12, 0.1 = ablation")
     ap.add_argument("--protocol", choices=["P", "E"], default="P")
+    ap.add_argument("--split", choices=["test", "val"], default="test",
+                    help="test = C2 seeds 1000*(i+1)+k (default); val = 300000+ (decision 49.2)")
     a = ap.parse_args()
     mu = mu0()
     specs = [{"kind": "fixed", "lam_mult": l, "theta_mult": th, "policy": p}
@@ -78,8 +82,12 @@ def main():
     if out.exists():
         old = pd.read_csv(out)
         done = set(zip(old["config"], old["scenario"], old["seed"]))
-    pairs = [(scen, 1000 * (si + 1) + i) for si, scen in enumerate(ALL) if scen in a.scenarios
-             for i in range(a.seeds)]
+    if a.split == "val":
+        from common import val_seed
+        pairs = [(scen, val_seed(scen, i)) for scen in ALL if scen in a.scenarios for i in range(a.seeds)]
+    else:
+        pairs = [(scen, 1000 * (si + 1) + i) for si, scen in enumerate(ALL) if scen in a.scenarios
+                 for i in range(a.seeds)]
     tons = {}
     if a.protocol == "E":
         with Pool(a.procs) as pool:
@@ -103,7 +111,7 @@ def main():
                 print(f"  {n}/{len(jobs)}  {time.time() - t0:.0f}s", flush=True)
     meta = out.with_suffix(".meta.json")
     meta.write_text(json.dumps({"mu0": mu, "seeds": a.seeds, "bucket_s": a.bucket, "scenarios": a.scenarios,
-                                "protocol": a.protocol,
+                                "protocol": a.protocol, "split": a.split,
                                 "service": (ROOT / "scenarios/service.yaml").read_text()}, indent=1))
 
 

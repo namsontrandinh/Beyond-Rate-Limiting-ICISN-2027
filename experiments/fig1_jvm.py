@@ -6,7 +6,8 @@
 Size: LNCS text width 12.2 cm x 3.5 cm, text 8-9 pt, vector PDF.
 Left: original load, total load (with retries) and goodput, smoothed with a centred 5-s moving average
 (the label grid step delta; retries arrive in 1-s waves). Right: queue length (admitted, not yet started or
-dropped), every second. Shaded: the trigger (60-70 s).
+dropped), every second. The trigger (60-70 s) is marked by a short bar and the label "trigger" above the
+curves of the left panel (no shaded band: it read as a data column).
 """
 import sys
 from pathlib import Path
@@ -40,12 +41,13 @@ c_orig, c_tot, c_gp = "#7f7f7f", "#d55e00", "#0072b2"
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(4.80, 1.38), gridspec_kw=dict(width_ratios=[1.55, 1], wspace=0.40))
 fig.subplots_adjust(top=0.80, bottom=0.28, left=0.105, right=0.965)
 for ax in (ax1, ax2):
-    ax.axvspan(60, 70, color="0.88", lw=0, zorder=0)
     ax.set_xlim(0, T); ax.set_xticks([0, 100, 200, 300]); ax.set_xlabel("Time (s)", labelpad=1)
 ax1.plot(t, sm(arr_tot), color=c_tot, lw=0.9)
 ax1.plot(t, sm(s.arr_orig[:T]), color=c_orig, lw=0.9)
 ax1.plot(t, sm(s.goodput[:T]), color=c_gp, lw=1.1)
-ax1.set_ylabel("req/s", labelpad=1); ax1.set_ylim(0, 800); ax1.set_yticks([0, 400, 800])
+ax1.set_ylabel("req/s", labelpad=1); ax1.set_ylim(0, 900); ax1.set_yticks([0, 400, 800])
+ax1.plot([60, 70], [865, 865], color="k", lw=2.0, solid_capstyle="butt")
+ax1.text(74, 865, "trigger", va="center", ha="left", fontsize=8)
 ax2.plot(tq, queue / 1000, color="k", lw=1.0)
 ax2.set_ylabel("queue (k)", labelpad=1); ax2.set_ylim(0, 55); ax2.set_yticks([0, 25, 50])
 fig.legend([Line2D([], [], color=c, lw=w) for c, w in ((c_orig, 1), (c_tot, 1), (c_gp, 1.2))],
