@@ -11,6 +11,12 @@
 #   MU0=262 BASE=0.70 ./sweep_ctl.sh e4 [SEEDS]
 #                                           # step E4 (decision 46): B0 and B4 under the S4 client (d=3 s, K=4,
 #                                           #   b=0), ctl_on=120, default seeds "1 2 3 4 5"
+#   MU0=262 BASE=0.70 ./sweep_ctl.sh e5check
+#                                           # decision 53.3 regression check with the AIMD-capable source:
+#                                           #   BestFixed, Spike (E3 setup), seed 1 + one AIMD trial run, seed 1
+#   MU0=262 BASE=0.70 ./sweep_ctl.sh e5 [SEEDS]
+#                                           # step E5 (decision 53): AIMD on lambda only, Spike (E3 setup,
+#                                           #   ctl_on=90), default seeds "1 2 3 4 5"; lambda per second -> lambda.csv
 # Base load of every scenario: BASE (default 0.75, decision pending on the 0.75 / 0.70 checks).
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -64,5 +70,21 @@ case "${1:-}" in
       "$here/run_ctl.sh" "$heap" "$runs/e4_B0_s$seed" $common seed=$seed
       "$here/run_ctl.sh" "$heap" "$runs/e4_B4_s$seed" $common seed=$seed lambda="$l07" theta=1.5 policy=LIFO
     done ;;
-  *) sed -n '2,11p' "$0"; exit 1 ;;
+  e5check)
+    # Decision 53.3: same S1-like setup as E3. Must reproduce E3 BestFixed (G_frac 0.98-1.00, escape 5 s, C ~ 1).
+    b=$(rps "$base_frac"); trig=$(python3 -c "print(1.5 / $base_frac)")
+    common="base_rps=$b trig_mult=$trig d=1 K=1 T=300 ctl_on=90"
+    l07=$(rps 0.7); mu=${MU0}
+    "$here/run_ctl.sh" "$heap" "$runs/e5chk_B4_s1"   $common seed=1 lambda="$l07" theta=0.5 policy=LIFO
+    "$here/run_ctl.sh" "$heap" "$runs/e5chk_aimd_s1" $common seed=1 mode=aimd mu0="$mu"
+    ;;
+  e5)
+    # Decision 53: AIMD (lambda only, theta = inf, FIFO; alpha 0.05, beta 0.7, p95 > d/2, start 1.1 mu0,
+    # clamp [0.1, 1.5] mu0, as controllers.AIMD of the simulator), Spike, protocol E (ctl_on = 90 s).
+    b=$(rps "$base_frac"); trig=$(python3 -c "print(1.5 / $base_frac)")
+    common="base_rps=$b trig_mult=$trig d=1 K=1 T=300 ctl_on=90"
+    for seed in ${2:-1 2 3 4 5}; do
+      "$here/run_ctl.sh" "$heap" "$runs/e5_aimd_s$seed" $common seed=$seed mode=aimd mu0="${MU0}"
+    done ;;
+  *) sed -n '2,17p' "$0"; exit 1 ;;
 esac

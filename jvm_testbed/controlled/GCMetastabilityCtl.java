@@ -15,6 +15,12 @@
  *  - triggers: load spike (rate trig_mult x base for trig_dur) or client stall (originals
  *    withheld during the window and sent at its end, like Huang's trigger)
  * Fixed configurations only; no learned policy runs inside the JVM.
+ *  - (decision 53, added 08/12) mode=aimd: AIMD on lambda only, same rule as the simulator's controllers.AIMD
+ *    (theta = inf, FIFO). Every second from ctl_on + 1 s: p95 of the response time (complete - arrive) of the
+ *    attempts completed in the last second; p95 > thr*d -> lambda *= beta, else lambda += alpha*mu0; clamp to
+ *    [min, max]*mu0; start lambda0*mu0 at ctl_on. No completion in the last second: congested iff the queue is
+ *    not empty (as the simulator). Only the token-bucket rate changes. lambda per second -> lambda.csv.
+ *    Every other mode is unchanged: the new code runs only when mode=aimd.
  *
  * Usage: java GCMetastabilityCtl key=value ...   (see Params for keys and defaults)
  */
@@ -50,6 +56,12 @@ public class GCMetastabilityCtl {
         String policy = "FIFO";
         long seed = 1;
         String out = "events.csv";
+        // decision 53: AIMD (only with mode=aimd; mu0 in attempts/s; multipliers of mu0)
+        String mode = "fixed";
+        boolean aimd = false;
+        double mu0 = Double.NaN, aimdAlpha = 0.05, aimdBeta = 0.7, aimdThr = 0.5,
+               aimdLam0 = 1.1, aimdMin = 0.1, aimdMax = 1.5;
+        String lamOut = null;
 
         Params(String[] args) {
             Map<String, String> m = new HashMap<>();
@@ -71,6 +83,20 @@ public class GCMetastabilityCtl {
             threads = (int) num(m, "threads", threads);
             seed = (long) num(m, "seed", seed);
             out = m.getOrDefault("out", out);
+            mode = m.getOrDefault("mode", mode).toLowerCase(Locale.ROOT);
+            aimd = mode.equals("aimd");
+            if (!aimd && !mode.equals("fixed")) throw new IllegalArgumentException("mode must be fixed|aimd");
+            if (aimd) {
+                mu0 = num(m, "mu0", mu0);
+                if (Double.isNaN(mu0)) throw new IllegalArgumentException("mode=aimd needs mu0=<attempts/s>");
+                aimdAlpha = num(m, "aimd_alpha", aimdAlpha); aimdBeta = num(m, "aimd_beta", aimdBeta);
+                aimdThr = num(m, "aimd_thr", aimdThr); aimdLam0 = num(m, "aimd_lam0", aimdLam0);
+                aimdMin = num(m, "aimd_min", aimdMin); aimdMax = num(m, "aimd_max", aimdMax);
+                java.io.File parent = new java.io.File(out).getAbsoluteFile().getParentFile();
+                lamOut = m.getOrDefault("lam_out", new java.io.File(parent, "lambda.csv").getPath());
+                if (!Double.isInfinite(lambda) || !Double.isInfinite(theta) || !policy.equals("FIFO") || brakeS > 0)
+                    throw new IllegalArgumentException("mode=aimd: lambda, theta, policy, brake_* must stay default");
+            }
             if (!policy.equals("FIFO") && !policy.equals("ORIG") && !policy.equals("LIFO"))
                 throw new IllegalArgumentException("policy must be FIFO|ORIG|LIFO");
         }
@@ -95,7 +121,10 @@ public class GCMetastabilityCtl {
                 + "lambda=%s theta=%s policy=%s bucket_s=%s ctl_on=%s threads=%d seed=%d",
                 baseRps, T, trigStart, trigDur, trigMult, stall, d, K, backoff, lambda, theta,
                 policy, bucketS, ctlOn, threads, seed)
-                + String.format(Locale.ROOT, " brake_lambda=%s brake_s=%s", brakeLambda, brakeS);
+                + String.format(Locale.ROOT, " brake_lambda=%s brake_s=%s", brakeLambda, brakeS)
+                + (aimd ? String.format(Locale.ROOT, " mode=aimd mu0=%s aimd_alpha=%s aimd_beta=%s aimd_thr=%s "
+                          + "aimd_lam0=%s aimd_min=%s aimd_max=%s lam_out=%s", mu0, aimdAlpha, aimdBeta, aimdThr,
+                          aimdLam0, aimdMin, aimdMax, lamOut) : "");
         }
     }
 
@@ -156,7 +185,9 @@ public class GCMetastabilityCtl {
 
     static boolean ctlActive(long t) { return t >= ns(P.ctlOn); }
     /** Rate limit in force at time t (control active): brake_lambda during [ctl_on, ctl_on + brake_s), else lambda. */
-    static double lamAt(long t) { return (P.brakeS > 0 && t < ns(P.ctlOn + P.brakeS)) ? P.brakeLambda : P.lambda; }
+    static double lamAt(long t) {
+        if (P.aimd) return aimdLam;   // decision 53; other modes: the line below, unchanged
+        return (P.brakeS > 0 && t < ns(P.ctlOn + P.brakeS)) ? P.brakeLambda : P.lambda; }
 
     static Integer popNext() {   // caller holds qLock; both deques are in arrival order
         switch (ctlActive(now()) ? P.policy : "FIFO") {
@@ -234,6 +265,83 @@ public class GCMetastabilityCtl {
                     sweep(qRetry, t, thetaNs);
                 } finally { qLock.unlock(); }
             }
+        }
+    }
+
+    // ------------------------------------------------------------------ AIMD (decision 53, mode=aimd only)
+    static volatile double aimdLam = Double.POSITIVE_INFINITY;
+    static final int AIMD_ROWS = 4096;
+    static final double[] aimdT = new double[AIMD_ROWS], aimdL = new double[AIMD_ROWS], aimdP95 = new double[AIMD_ROWS];
+    static final int[] aimdN = new int[AIMD_ROWS], aimdQ = new int[AIMD_ROWS], aimdC = new int[AIMD_ROWS];
+    static int aimdRows = 0;
+
+    static boolean terminalBefore(int a, long t) {   // finished (done / dropped / rejected) before t
+        switch (state.get(a)) {
+            case ST_DONE: return tComplete[a] < t;
+            case ST_DROPPED: return tDrop[a] < t;
+            case ST_REJECTED: return tReject[a] < t;
+            default: return false;
+        }
+    }
+
+    /** p95 with linear interpolation between order statistics, like numpy.percentile(x, 95). */
+    static double p95(long[] x, int n) {
+        java.util.Arrays.sort(x, 0, n);
+        double pos = 0.95 * (n - 1);
+        int i = (int) Math.floor(pos);
+        double f = pos - i;
+        return (i + 1 < n ? x[i] + f * (x[i + 1] - x[i]) : x[i]) / 1e9;
+    }
+
+    static final class Aimd implements Runnable {
+        public void run() {
+            long[] buf = new long[1 << 15];
+            int scan = 0;
+            double lam = P.aimdLam0 * P.mu0;
+            aimdRow(P.ctlOn, lam, Double.NaN, 0, -1, -1);
+            for (int k = 1; running; k++) {
+                long tk = ns(P.ctlOn + k);
+                try {
+                    long w;
+                    while (running && (w = tk - now()) > 0) Thread.sleep(Math.max(1, w / 1_000_000));
+                } catch (InterruptedException e) { return; }
+                if (!running) return;
+                long lo = tk - ns(1.0);
+                int n = nAttempts.get(), m = 0;
+                for (int a = scan; a < n; a++) {
+                    if (state.get(a) == ST_DONE && tComplete[a] >= lo && tComplete[a] < tk) {
+                        if (m == buf.length) buf = java.util.Arrays.copyOf(buf, 2 * m);
+                        buf[m++] = tComplete[a] - tArrive[a];
+                    }
+                }
+                while (scan < n && terminalBefore(scan, lo)) scan++;   // all later windows start at >= lo
+                int q;
+                qLock.lock();
+                try { q = qOrig.size() + qRetry.size(); } finally { qLock.unlock(); }
+                double p = m > 0 ? p95(buf, m) : Double.NaN;
+                boolean congested = m > 0 ? p > P.aimdThr * P.d : q > 0;
+                lam = congested ? lam * P.aimdBeta : lam + P.aimdAlpha * P.mu0 * 1.0;
+                lam = Math.min(Math.max(lam, P.aimdMin * P.mu0), P.aimdMax * P.mu0);
+                aimdLam = lam;
+                aimdRow(P.ctlOn + k, lam, p, m, q, congested ? 1 : 0);
+            }
+        }
+    }
+
+    static void aimdRow(double t, double lam, double p, int n, int q, int c) {
+        if (aimdRows >= AIMD_ROWS) return;
+        int i = aimdRows++;
+        aimdT[i] = t; aimdL[i] = lam; aimdP95[i] = p; aimdN[i] = n; aimdQ[i] = q; aimdC[i] = c;
+    }
+
+    static void writeLam() throws IOException {
+        try (BufferedWriter w = new BufferedWriter(new FileWriter(P.lamOut))) {
+            // row at t: lambda in force from t on, decided from the attempts completed in [t-1, t)
+            w.write("t,lambda,lambda_mult,p95_s,n_completed,queue_len,congested\n");
+            for (int i = 0; i < aimdRows; i++)
+                w.write(String.format(Locale.ROOT, "%.3f,%.4f,%.5f,%s,%d,%d,%d%n", aimdT[i], aimdL[i],
+                        aimdL[i] / P.mu0, Double.isNaN(aimdP95[i]) ? "" : String.format(Locale.ROOT, "%.6f", aimdP95[i]),
+                        aimdN[i], aimdQ[i], aimdC[i]));
         }
     }
 
@@ -334,10 +442,12 @@ public class GCMetastabilityCtl {
         Thread.sleep(2000);   // JVM warm-up padding, as in the original
         t0 = System.nanoTime();
         tokT = 0;
+        if (P.aimd) aimdLam = P.aimdLam0 * P.mu0;   // decision 53: lambda in force from ctl_on
         tokens = Double.isInfinite(lamAt(0)) ? 0 : Math.max(1.0, lamAt(0) * P.bucketS);
         Thread[] ws = new Thread[P.threads];
         for (int i = 0; i < ws.length; i++) { ws[i] = new Thread(new Worker(), "w" + i); ws[i].setDaemon(true); ws[i].start(); }
         Thread sw = new Thread(new Sweeper(), "sweeper"); sw.setDaemon(true); sw.start();
+        if (P.aimd) { Thread am = new Thread(new Aimd(), "aimd"); am.setDaemon(true); am.start(); }
 
         runClient(orig);
         running = false;
@@ -345,6 +455,7 @@ public class GCMetastabilityCtl {
         int n = nAttempts.get();
         System.out.println("attempts=" + n + " end_s=" + tEnd / 1e9);
         writeLog(n);
+        if (P.aimd) writeLam();
     }
 
     static void writeLog(int n) throws IOException {
