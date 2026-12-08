@@ -55,6 +55,8 @@ CPU only; times are for 2 cores.
 | Label sensitivity (decision 50) | `python experiments/muc50_label_sensitivity.py --jvm-e3 DIR --jvm-e4 DIR` | JVM runs | ~20 min |
 | Number checks after the mock review (decision 52) | `python experiments/muc52_check.py` | sweep E, `results/D/eval_test.csv`, JVM metrics, `d_main.npz` | seconds |
 | E5: AIMD on the JVM, Spike (decision 53) | `MU0=262 BASE=0.70 ./sweep_ctl.sh e5check`, then `e5`; `python experiments/e5_metrics.py jvm_testbed/controlled/runs --prefix e5_ --out results/phaseE/e5_aimd_jvm_metrics.csv --vs-e3` | Docker image `exp` | ~45 min |
+| Checks after the advisor's review (decision 54) | `python experiments/muc54_checks.py --part 1 --jvm-e3 DIR --jvm-e4 DIR --jvm-e5 DIR`, `--part 2`, `--part 3` | sweep E, models, JVM runs | ~40 min |
+| Adaptive LIFO + CoDel baseline (decision 57) | `python experiments/muc57_codel.py --stage check`, then `--stage val`, `--stage test`, `--stage directional` | — | ~40 min |
 | **Figure 1** | `python experiments/fig1_jvm.py jvm_testbed/controlled/runs/e3_B0_s1 results/fig1_stuck_jvm.pdf` | E3 run | seconds |
 
 Seed sets (`experiments/common.py`): test = C2 seeds `1000·(i+1)+k`, train = 200000+, validation = 300000+.

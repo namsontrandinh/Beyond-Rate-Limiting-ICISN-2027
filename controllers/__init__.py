@@ -67,6 +67,29 @@ class AIMD:
         return Control(self.lam, INF, "FIFO")
 
 
+class AdaptiveLIFOCoDel:
+    """Decision 57: adaptive LIFO + controlled delay (Maurer, "Fail at Scale", CACM 2015), no rate limit.
+    Congested iff the queue has not been empty during the last N seconds. Congested: max queue age M, LIFO;
+    normal: max queue age N, FIFO. M = M_mult*d, N = N_mult*d. Checked every `interval` (default 0.1 s,
+    the period of the theta sweep) from `obs["q_last_empty"]` (exact: updated by the simulator at every queue
+    change). Decides already at t_on under protocol E."""
+
+    first_decision_at_switch = True
+
+    def __init__(self, M_mult=0.25, N_mult=1.0, interval=0.1):
+        self.M_mult, self.N_mult, self.interval = M_mult, N_mult, interval
+        self.name = f"AdaptiveLIFOCoDel(M={M_mult}d,N={N_mult}d)"
+
+    def reset(self, ctx):
+        self.M, self.N = self.M_mult * ctx["d"], self.N_mult * ctx["d"]
+        return Control(INF, self.N, "FIFO")
+
+    def decide(self, t, obs):
+        if t - obs["q_last_empty"] > self.N:
+            return Control(INF, self.M, "LIFO")
+        return Control(INF, self.N, "FIFO")
+
+
 class Delayed:
     """Protocol E (escape, main protocol for RQ1 since 01/12): behave like B0 until t_on, then
     switch to `inner`. t_on comes from experiments/common.py:escape_t_on (first meta = 1 under B0)."""
